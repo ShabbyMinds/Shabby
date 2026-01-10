@@ -7,6 +7,7 @@ import { useState } from "react"
 import { motion } from "framer-motion"
 import { Facebook, Twitter, Linkedin, Instagram, Mail, MapPin, ArrowRight } from 'lucide-react'
 import AnimatedButton from "./animated-button"
+import WorldClock from "./world-clock"
 
 export default function Footer() {
   const [email, setEmail] = useState("")
@@ -92,28 +93,11 @@ export default function Footer() {
               sustainable growth in today's competitive market.
             </p>
 
-            {/* Social Links */}
-            <div className="flex space-x-6 justify-center lg:justify-start">
-              {[
-                { icon: Facebook, href: "#", label: "Facebook" },
-                { icon: Twitter, href: "#", label: "Twitter" },
-                { icon: Instagram, href: "#", label: "Instagram" },
-                { icon: Linkedin, href: "#", label: "LinkedIn" },
-              ].map(({ icon: Icon, href, label }, index) => (
-                <motion.div
-                  key={label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  <Link href={href} className="group relative" aria-label={label}>
-                    <div className="w-12 h-12 bg-gray-900 border border-gray-800 rounded-lg flex items-center justify-center group-hover:bg-gray-800 group-hover:border-gray-700 transition-colors">
-                      <Icon className="h-5 w-5 text-gray-400 group-hover:text-white transition-colors" />
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
+            {/* World Clocks */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+              <WorldClock timezone="Asia/Kolkata" label="India" />
+              <WorldClock timezone="America/Los_Angeles" label="LA" />
+              <WorldClock timezone="Asia/Dubai" label="UAE" />
             </div>
           </motion.div>
 
@@ -183,7 +167,7 @@ export default function Footer() {
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-row gap-2 sm:gap-4">
+              <div className="mt-8 flex flex-row gap-2 sm:gap-4 mb-6">
                 <Link href="/become-partner" className="flex-1">
                   <AnimatedButton className="w-full bg-red-600 text-white hover:bg-red-700 px-2 py-2 text-xs sm:px-4 sm:py-3 sm:text-base">
                     Explore
@@ -194,6 +178,11 @@ export default function Footer() {
                     FAQ
                   </AnimatedButton>
                 </Link>
+              </div>
+
+              <div className="flex items-center space-x-3 text-gray-400 justify-center sm:justify-start">
+                <Mail className="h-5 w-5 text-red-500" />
+                <span>career@shabbyminds.com</span>
               </div>
             </motion.div>
           </div>
@@ -216,7 +205,7 @@ export default function Footer() {
               <Link href="/terms-conditions" className="text-gray-500 hover:text-white transition-colors">
                 Terms of Service
               </Link>
-              
+
             </div>
           </div>
         </motion.div>
