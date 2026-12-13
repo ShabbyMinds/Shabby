@@ -1,10 +1,12 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { useState } from "react"
-import { Check, Star, ArrowRight, Users, Zap, Crown, MessageSquare, Mail } from 'lucide-react'
+import { Check, Star, ArrowRight, Users, Zap, Crown, MessageSquare, Mail } from "lucide-react"
 import AnimatedButton from "./animated-button"
 import Link from "next/link"
+import SplitText from "./motion/split-text"
+import Reveal from "./motion/reveal"
+import Drawer from "./motion/drawer"
+import { cn } from "@/lib/utils"
 
 const pricingTiers = [
   {
@@ -21,7 +23,7 @@ const pricingTiers = [
     ],
     cta: "Start Free",
     popular: false,
-    icon: <Users className="w-6 h-6" />,
+    icon: <Users className="h-5 w-5" />,
   },
   {
     name: "Growth Partner",
@@ -39,7 +41,7 @@ const pricingTiers = [
     ],
     cta: "Get Started",
     popular: true,
-    icon: <Zap className="w-6 h-6" />,
+    icon: <Zap className="h-5 w-5" />,
   },
   {
     name: "Enterprise Partner",
@@ -58,7 +60,7 @@ const pricingTiers = [
     ],
     cta: "Contact Sales",
     popular: false,
-    icon: <Crown className="w-6 h-6" />,
+    icon: <Crown className="h-5 w-5" />,
   },
 ]
 
@@ -84,114 +86,105 @@ const faqs = [
 ]
 
 export default function PricingPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
-
   return (
-    <section className="py-20 md:py-32 bg-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">Partnership Pricing</h1>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-            Choose the perfect partnership tier for your agency. All tiers are completely free to join.
-          </p>
-          <div className="inline-flex items-center space-x-2 bg-green-500/10 border border-green-500/20 rounded-full px-4 py-2">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-green-400 text-sm font-medium">All partnerships are 100% free</span>
-          </div>
-        </motion.div>
+    <>
+      {/* Header */}
+      <section className="relative overflow-hidden pb-16 pt-36 text-center md:pt-44">
+        <div aria-hidden className="absolute left-1/2 top-10 h-[30rem] w-[50rem] -translate-x-1/2 rounded-full bg-sage/20 blur-[120px]" />
+        <div className="u-container relative">
+          <Reveal trigger="load" y="1rem">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-sm ring-1 ring-ink/10">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sage" />
+              All partnerships are 100% free
+            </span>
+          </Reveal>
+          <SplitText as="h1" trigger="load" delay={0.1} className="t-display mx-auto mt-8 max-w-4xl text-balance">
+            Partnership <em className="italic">pricing.</em>
+          </SplitText>
+          <Reveal trigger="load" delay={0.5}>
+            <p className="t-large mx-auto mt-6 max-w-2xl text-ink/65">
+              Choose the perfect partnership tier for your agency. All tiers are completely free to join.
+            </p>
+          </Reveal>
+        </div>
+      </section>
 
-        {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
-          {pricingTiers.map((tier, index) => (
-            <motion.div
+      {/* Tiers */}
+      <section className="u-container pb-24">
+        <Reveal stagger={0.12} className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {pricingTiers.map((tier) => (
+            <div
               key={tier.name}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className={`relative bg-gray-900/50 border rounded-2xl p-8 backdrop-blur-sm transition-all duration-300 hover:border-gray-700 ${
-                tier.popular ? "border-red-500/50 ring-1 ring-red-500/20" : "border-gray-800"
-              }`}
-            >
-              {tier.popular && (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <div className="bg-red-600 text-white px-4 py-1 rounded-full text-sm font-medium flex items-center space-x-1">
-                    <Star className="w-4 h-4" />
-                    <span>Most Popular</span>
-                  </div>
-                </div>
+              className={cn(
+                "group relative flex flex-col rounded-[1.75rem] p-8 transition-transform duration-700 ease-out-expo hover:-translate-y-1.5",
+                tier.popular ? "bg-ink text-cream" : "bg-white/70 ring-1 ring-ink/5",
               )}
-
-              <div className="flex items-center space-x-3 mb-6">
-                <div className={`p-3 rounded-lg ${tier.popular ? "bg-red-500/20" : "bg-gray-800/50"}`}>
-                  <div className={tier.popular ? "text-red-400" : "text-gray-400"}>{tier.icon}</div>
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white">{tier.name}</h3>
-                  <p className="text-gray-400 text-sm">{tier.description}</p>
-                </div>
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className={cn(
+                    "flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-700 ease-out-expo group-hover:rotate-[-10deg] group-hover:scale-110",
+                    tier.popular ? "bg-blush text-ink" : "bg-mist",
+                  )}
+                >
+                  {tier.icon}
+                </span>
+                {tier.popular && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1 text-xs font-medium text-ink">
+                    <Star className="h-3 w-3" /> Most Popular
+                  </span>
+                )}
               </div>
-
-              <div className="mb-6">
-                <div className="flex items-baseline space-x-2">
-                  <span className="text-4xl font-bold text-white">{tier.price}</span>
-                  <span className="text-gray-400">forever</span>
-                </div>
+              <h3 className="t-h4 mt-10">{tier.name}</h3>
+              <p className={cn("mt-2 text-sm", tier.popular ? "text-cream/60" : "text-ink/60")}>{tier.description}</p>
+              <div className="mt-8 flex items-baseline gap-2">
+                <span className="font-serif text-6xl tracking-display">{tier.price}</span>
+                <span className={tier.popular ? "text-cream/50" : "text-ink/50"}>forever</span>
               </div>
-
-              <ul className="space-y-4 mb-8">
-                {tier.features.map((feature, featureIndex) => (
-                  <li key={featureIndex} className="flex items-start space-x-3">
-                    <Check className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-300 text-sm">{feature}</span>
+              <ul className={cn("mt-8 space-y-3 border-t pt-8", tier.popular ? "border-white/10" : "border-ink/10")}>
+                {tier.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-3 text-sm">
+                    <Check className={cn("mt-0.5 h-4 w-4 shrink-0", tier.popular ? "text-blush" : "text-ink/70")} />
+                    <span className={tier.popular ? "text-cream/80" : "text-ink/75"}>{feature}</span>
                   </li>
                 ))}
               </ul>
-
-              <Link href="/become-partner">
-                <AnimatedButton
-                  className={`w-full ${
-                    tier.popular ? "bg-red-600 text-white hover:bg-red-700" : "bg-white text-black hover:bg-gray-100"
-                  }`}
-                >
+              <Link href="/become-partner" className="mt-auto block pt-10">
+                <AnimatedButton variant={tier.popular ? "light" : "default"} className="w-full">
                   {tier.cta}
-                  <ArrowRight className="ml-2 h-4 w-4" />
                 </AnimatedButton>
               </Link>
-            </motion.div>
+            </div>
           ))}
-        </div>
+        </Reveal>
+      </section>
 
-        {/* Optional Landing Page Service */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="bg-gray-900/40 border border-gray-800 rounded-2xl p-8 md:p-12 mb-20"
-        >
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-white mb-4">
-              <span className="bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
-                "Optional"
-              </span>{" "}
-              Landing Page Service
-            </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Want to focus purely on sales? We can create a professional landing page for your agency and handle all
-              the technical details.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      {/* Optional landing page service */}
+      <section className="u-container pb-24">
+        <Reveal>
+          <div className="grid grid-cols-1 gap-10 overflow-hidden rounded-[2rem] bg-blush-light p-8 md:grid-cols-2 md:p-14">
             <div>
-              <h3 className="text-xl font-bold text-white mb-4">What's Included:</h3>
-              <ul className="space-y-3">
+              <p className="t-eyebrow mb-4 text-ink/50">&ldquo;Optional&rdquo;</p>
+              <SplitText as="h2" className="t-h2">
+                Landing page <em className="italic">service.</em>
+              </SplitText>
+              <p className="mt-5 max-w-md text-ink/65">
+                Want to focus purely on sales? We can create a professional landing page for your agency and handle all
+                the technical details.
+              </p>
+              <div className="mt-8 rounded-2xl bg-cream/70 p-6">
+                <p className="font-serif text-4xl">One-time Setup</p>
+                <p className="mt-1 text-sm text-ink/55">Professional landing page</p>
+              </div>
+              <div className="mt-6">
+                <Link href="/partner-landing-page">
+                  <AnimatedButton>Request Landing Page</AnimatedButton>
+                </Link>
+              </div>
+            </div>
+            <div>
+              <h3 className="mb-4 font-medium">What&apos;s Included:</h3>
+              <Reveal stagger={0.06} className="border-b border-ink/10">
                 {[
                   "Professional landing page design",
                   "Your branding and messaging",
@@ -199,102 +192,66 @@ export default function PricingPage() {
                   "Mobile-responsive design",
                   "SEO optimization",
                   "Analytics integration",
-                ].map((feature, index) => (
-                  <li key={index} className="flex items-center space-x-3">
-                    <Check className="w-5 h-5 text-green-400" />
-                    <span className="text-gray-300">{feature}</span>
-                  </li>
+                ].map((feature) => (
+                  <div key={feature} className="flex items-center gap-3 border-t border-ink/10 py-4">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-cream">
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                    {feature}
+                  </div>
                 ))}
-              </ul>
+              </Reveal>
             </div>
+          </div>
+        </Reveal>
+      </section>
 
-            <div className="text-center">
-              <div className="bg-gray-800/50 rounded-2xl p-6 mb-6">
-                <div className="text-3xl font-bold text-white mb-2">One-time Setup</div>
-                <div className="text-gray-400">Professional landing page</div>
-              </div>
-              <Link href="/partner-landing-page">
-                <AnimatedButton className="bg-gradient-to-r from-yellow-500 to-orange-500 text-black hover:from-yellow-600 hover:to-orange-600">
-                  Request Landing Page
+      {/* FAQ */}
+      <section className="u-section u-container">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <SplitText as="h2" className="t-h2 lg:col-span-5">
+            Frequently asked <em className="italic">questions.</em>
+          </SplitText>
+          <Reveal className="lg:col-span-7">
+            <Drawer items={faqs.map((f) => ({ title: f.question, content: f.answer }))} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="u-container pb-24 text-center">
+        <div className="rounded-[2rem] bg-sky-light/50 px-6 py-20">
+          <SplitText as="h2" className="t-h1 mx-auto max-w-3xl text-balance">
+            Ready to start your <em className="italic ">partnership?</em>
+          </SplitText>
+          <Reveal delay={0.2}>
+            <p className="mx-auto mt-6 max-w-xl text-ink/60">
+              Join hundreds of successful partners who are building profitable tech agencies with our white-label
+              solutions.
+            </p>
+            <div className="mt-10 flex flex-wrap justify-center gap-3">
+              <Link href="/become-partner">
+                <AnimatedButton size="lg">
+                  Become a Partner <ArrowRight className="h-4 w-4" />
+                </AnimatedButton>
+              </Link>
+              <Link href="/contact">
+                <AnimatedButton variant="outline" size="lg">
+                  Contact Sales
                 </AnimatedButton>
               </Link>
             </div>
-          </div>
-        </motion.div>
-
-        {/* FAQ Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="mb-20"
-        >
-          <h2 className="text-3xl font-bold text-white text-center mb-12">Frequently Asked Questions</h2>
-          <div className="max-w-3xl mx-auto space-y-4">
-            {faqs.map((faq, index) => (
-              <div key={index} className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
-                <button
-                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  className="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-800/50 transition-colors"
-                >
-                  <span className="font-medium text-white">{faq.question}</span>
-                  <ArrowRight
-                    className={`w-5 h-5 text-gray-400 transition-transform ${openFaq === index ? "rotate-90" : ""}`}
-                  />
-                </button>
-                {openFaq === index && (
-                  <div className="px-6 pb-4">
-                    <p className="text-gray-400">{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* CTA Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center bg-gray-900/40 border border-gray-800 rounded-2xl p-8 md:p-12"
-        >
-          <h2 className="text-3xl font-bold text-white mb-4">Ready to Start Your Partnership?</h2>
-          <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
-            Join hundreds of successful partners who are building profitable tech agencies with our white-label
-            solutions.
-          </p>
-
-          <div className="flex flex-row gap-2 sm:gap-4 justify-center mb-8">
-            <Link href="/become-partner">
-              <AnimatedButton className="bg-red-600 text-white hover:bg-red-700 px-4 py-2 text-sm sm:px-8 sm:py-4 sm:text-lg">
-                Become a Partner
-              </AnimatedButton>
-            </Link>
-            <Link href="/contact">
-              <AnimatedButton
-                variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-800 px-4 py-2 text-sm sm:px-8 sm:py-4 sm:text-lg"
-              >
-                Contact Sales
-              </AnimatedButton>
-            </Link>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8 text-gray-400">
-            <div className="flex items-center space-x-2">
-              <MessageSquare className="w-5 h-5" />
-              <span>24/7 Support Available</span>
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 text-sm text-ink/50 sm:flex-row sm:gap-8">
+              <span className="flex items-center gap-2">
+                <MessageSquare className="h-4 w-4" /> 24/7 Support Available
+              </span>
+              <span className="flex items-center gap-2">
+                <Mail className="h-4 w-4" /> info@shabbyminds.com
+              </span>
             </div>
-            <div className="flex items-center space-x-2">
-              <Mail className="w-5 h-5" />
-              <span>info@shabbyminds.com</span>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
+          </Reveal>
+        </div>
+      </section>
+    </>
   )
 }

@@ -1,180 +1,159 @@
 "use client"
 
-import type React from "react"
-import { Mail, MapPin, Clock, Send } from 'lucide-react'
-import { useForm, ValidationError } from '@formspree/react'
+import { Mail, MapPin, Clock, Send, ArrowRight } from "lucide-react"
+import { useForm, ValidationError } from "@formspree/react"
+import { motion } from "framer-motion"
+import Link from "next/link"
+import SplitText from "./motion/split-text"
+import Reveal from "./motion/reveal"
+
+const contactRows = [
+  { icon: Mail, label: "Email", value: "info@shabbyminds.com", href: "mailto:info@shabbyminds.com" },
+  { icon: Mail, label: "Contact", value: "We are available 24/7 - Just mail us!" },
+  { icon: MapPin, label: "Location", value: "Mumbai, India" },
+  { icon: Clock, label: "Business Hours", value: "24/7 Support via Email" },
+]
+
+const reasons = [
+  "White-label partnership program with up to 35% commission",
+  "Complete technical support for all projects",
+  "No technical knowledge required from partners",
+  "24/7 support and dedicated account management",
+]
 
 export default function ContactPage() {
   const [state, handleSubmit] = useForm("meozpvvk")
 
   if (state.succeeded) {
     return (
-      <section className="py-32 bg-black relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gray-900 border border-gray-800 rounded-3xl p-12 text-center max-w-2xl mx-auto">
-            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Send className="h-10 w-10 text-green-500" />
-            </div>
-            <h2 className="text-3xl font-bold text-white mb-4">Message Sent!</h2>
-            <p className="text-xl text-gray-300 mb-6">
-              Thank you for reaching out. We'll get back to you within 24 hours.
-            </p>
-            <p className="text-gray-400">
+      <section className="flex min-h-[80vh] items-center pb-20 pt-36">
+        <div className="u-container">
+          <motion.div
+            initial={{ opacity: 0, y: 30, filter: "blur(12px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto max-w-2xl rounded-[2rem] bg-sage/30 p-12 text-center"
+          >
+            <motion.div
+              initial={{ scale: 0, rotate: -45 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.2 }}
+              className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-ink text-cream"
+            >
+              <Send className="h-6 w-6" />
+            </motion.div>
+            <h2 className="t-h2">Message Sent!</h2>
+            <p className="t-large mt-4 text-ink/70">Thank you for reaching out. We&apos;ll get back to you within 24 hours.</p>
+            <p className="mt-6 text-ink/60">
               In the meantime, feel free to explore our{" "}
-              <a href="/services" className="text-blue-400 hover:text-blue-300">
+              <Link href="/services" className="underline underline-offset-4">
                 services
-              </a>{" "}
+              </Link>{" "}
               or check out our{" "}
-              <a href="/success-stories" className="text-blue-400 hover:text-blue-300">
+              <Link href="/success-stories" className="underline underline-offset-4">
                 success stories
-              </a>
+              </Link>
               .
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
     )
   }
 
   return (
-    <section className="py-32 bg-black relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">Get In Touch</h1>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Ready to transform your business? Let's start a conversation about your goals and how we can help you
-            achieve them.
-          </p>
+    <>
+      <section className="relative overflow-hidden pb-16 pt-36 md:pt-44">
+        <div aria-hidden className="absolute -left-40 top-0 h-[34rem] w-[34rem] rounded-full bg-blush-light/70 blur-[120px]" />
+        <div className="u-container relative">
+          <Reveal trigger="load" y="1rem">
+            <p className="t-eyebrow mb-6 text-ink/45">Contact</p>
+          </Reveal>
+          <SplitText as="h1" trigger="load" delay={0.1} className="t-display max-w-4xl text-balance">
+            Get in <em className="italic">touch.</em>
+          </SplitText>
+          <Reveal trigger="load" delay={0.5}>
+            <p className="t-large mt-8 max-w-2xl text-ink/65">
+              Ready to transform your business? Let&apos;s start a conversation about your goals and how we can help you
+              achieve them.
+            </p>
+          </Reveal>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Information */}
-          <div className="space-y-8">
-            <div className="bg-gray-900 border border-gray-800 rounded-3xl p-8">
-              <h2 className="text-2xl font-bold text-white mb-6">Contact Information</h2>
-              <div className="space-y-6">
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center">
-                    <Mail className="h-6 w-6 text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-sm">Email</p>
-                    <p className="text-white">info@shabbyminds.com</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center">
-                    <Mail className="h-6 w-6 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-sm">Contact</p>
-                    <p className="text-white">We are available 24/7 - Just mail us!</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
-                    <MapPin className="h-6 w-6 text-purple-400" />
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-sm">Location</p>
-                    <p className="text-white">Mumbai, India</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-orange-500/20 rounded-xl flex items-center justify-center">
-                    <Clock className="h-6 w-6 text-orange-400" />
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-sm">Business Hours</p>
-                    <p className="text-white">24/7 Support via Email</p>
-                  </div>
-                </div>
+      <section className="u-container pb-24 md:pb-32">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Info */}
+          <div className="space-y-4 lg:col-span-5">
+            <Reveal className="rounded-[1.75rem] bg-white/70 p-8 ring-1 ring-ink/5">
+              <h2 className="t-h4 mb-6">Contact Information</h2>
+              <div className="border-b border-ink/10">
+                {contactRows.map(({ icon: Icon, label, value, href }) => {
+                  const inner = (
+                    <>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mist transition-colors duration-500 group-hover:bg-blush">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span>
+                        <span className="block text-xs text-ink/50">{label}</span>
+                        <span className="block">{value}</span>
+                      </span>
+                    </>
+                  )
+                  return href ? (
+                    <a key={label} href={href} className="group flex items-center gap-4 border-t border-ink/10 py-4">
+                      {inner}
+                    </a>
+                  ) : (
+                    <div key={label} className="group flex items-center gap-4 border-t border-ink/10 py-4">
+                      {inner}
+                    </div>
+                  )
+                })}
               </div>
-            </div>
+            </Reveal>
 
-            <div className="bg-gray-900 border border-gray-800 rounded-3xl p-8">
-              <h3 className="text-xl font-bold text-white mb-4">Why Choose ShabbyMinds?</h3>
+            <Reveal delay={0.1} className="rounded-[1.75rem] bg-ink p-8 text-cream">
+              <h3 className="t-h4 mb-5">Why Choose ShabbyMinds?</h3>
               <ul className="space-y-3">
-                <li className="flex items-start space-x-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-300">White-label partnership program with up to 35% commission</span>
-                </li>
-                <li className="flex items-start space-x-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-300">Complete technical support for all projects</span>
-                </li>
-                <li className="flex items-start space-x-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-300">No technical knowledge required from partners</span>
-                </li>
-                <li className="flex items-start space-x-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-300">24/7 support and dedicated account management</span>
-                </li>
+                {reasons.map((r) => (
+                  <li key={r} className="flex items-start gap-3 text-cream/75">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blush" />
+                    {r}
+                  </li>
+                ))}
               </ul>
-            </div>
+            </Reveal>
           </div>
 
-          {/* Contact Form */}
-          <div>
-            <div className="bg-gray-900 border border-gray-800 rounded-3xl p-8">
-              <h2 className="text-2xl font-bold text-white mb-6">Send us a message</h2>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Form */}
+          <Reveal delay={0.15} className="lg:col-span-7">
+            <div className="rounded-[1.75rem] bg-mist/60 p-6 sm:p-10">
+              <h2 className="t-h3 mb-8">Send us a message</h2>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
+                    <label htmlFor="name" className="field-label">
                       Name
                     </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      required
-                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
-                      placeholder="Your name"
-                    />
+                    <input type="text" id="name" name="name" required className="field" placeholder="Your name" />
                   </div>
-
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
+                    <label htmlFor="email" className="field-label">
                       Email
                     </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      required
-                      className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
-                      placeholder="you@example.com"
-                    />
-                    <ValidationError
-                      prefix="Email"
-                      field="email"
-                      errors={state.errors}
-                      className="text-red-500 text-sm mt-1"
-                    />
+                    <input type="email" id="email" name="email" required className="field" placeholder="you@example.com" />
+                    <ValidationError prefix="Email" field="email" errors={state.errors} className="mt-1 text-sm text-brand" />
                   </div>
                 </div>
-
                 <div>
-                  <label htmlFor="subject" className="block text-sm font-medium text-gray-300 mb-2">
+                  <label htmlFor="subject" className="field-label">
                     Subject
                   </label>
-                  <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    required
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
-                    placeholder="How can we help you?"
-                  />
+                  <input type="text" id="subject" name="subject" required className="field" placeholder="How can we help you?" />
                 </div>
-
                 <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
+                  <label htmlFor="message" className="field-label">
                     Message
                   </label>
                   <textarea
@@ -182,39 +161,38 @@ export default function ContactPage() {
                     name="message"
                     rows={6}
                     required
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 resize-none"
+                    className="field resize-none"
                     placeholder="Tell us about your project..."
-                  ></textarea>
-                  <ValidationError
-                    prefix="Message"
-                    field="message"
-                    errors={state.errors}
-                    className="text-red-500 text-sm mt-1"
                   />
+                  <ValidationError prefix="Message" field="message" errors={state.errors} className="mt-1 text-sm text-brand" />
                 </div>
 
                 <button
                   type="submit"
                   disabled={state.submitting}
-                  className="w-full px-6 py-3 bg-white text-black rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="group relative flex h-14 w-full items-center justify-center overflow-hidden rounded-full bg-ink font-medium text-cream transition-transform duration-300 active:scale-[0.98] disabled:opacity-60"
                 >
                   {state.submitting ? (
-                    <>
-                      <div className="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin mr-2" />
+                    <span className="flex items-center gap-2">
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-cream/40 border-t-cream" />
                       Sending...
-                    </>
+                    </span>
                   ) : (
-                    <>
-                      <Send className="inline mr-2 h-4 w-4" />
-                      Send Message
-                    </>
+                    <span className="relative block overflow-hidden">
+                      <span className="flex items-center gap-2 transition-transform duration-500 ease-out-expo group-hover:-translate-y-[110%]">
+                        <Send className="h-4 w-4" /> Send Message
+                      </span>
+                      <span className="absolute inset-0 flex translate-y-[110%] items-center gap-2 transition-transform duration-500 ease-out-expo group-hover:translate-y-0">
+                        Send Message <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </span>
                   )}
                 </button>
               </form>
             </div>
-          </div>
+          </Reveal>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

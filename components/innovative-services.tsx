@@ -1,514 +1,284 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { useState } from "react"
-import { ArrowRight, CheckCircle } from "lucide-react"
-import AnimatedButton from "./animated-button"
+import { ArrowRight, Check } from "lucide-react"
 import Link from "next/link"
+import AnimatedButton from "./animated-button"
+import SplitText from "./motion/split-text"
+import Reveal from "./motion/reveal"
+import { cn } from "@/lib/utils"
+
+type Metric = { label: string; value: string; accent?: string }
+
+const tabs: {
+  id: string
+  label: string
+  description: string
+  features: string[]
+  panelTitle: string
+  panelMeta: string
+  metrics: Metric[]
+  caption: string
+  tint: string
+  href: string
+}[] = [
+  {
+    id: "paid-social",
+    label: "Paid Social",
+    description:
+      "Drive growth and engagement with data-driven paid social media ads, using targeted strategies to elevate your brand.",
+    features: [
+      "Audience targeting and segmentation",
+      "Creative ad development",
+      "A/B testing and optimization",
+      "Performance tracking and reporting",
+    ],
+    panelTitle: "Campaign Dashboard",
+    panelMeta: "Last 30 days",
+    metrics: [
+      { label: "Impressions", value: "+15.2K" },
+      { label: "Clicks", value: "1,247" },
+      { label: "CTR", value: "8.2%", accent: "text-sage" },
+      { label: "Quality Score", value: "9/10", accent: "text-sky" },
+    ],
+    caption: "Targeted campaigns across Facebook, Instagram, TikTok, and more",
+    tint: "bg-blush",
+    href: "/services/paid-social",
+  },
+  {
+    id: "google-ads",
+    label: "Google Ads",
+    description:
+      "Reach customers at the right moment with Google Ads, driving traffic and sales through targeted online ads.",
+    features: [
+      "Keyword research and selection",
+      "Ad copy and creative development",
+      "Landing page optimization",
+      "Conversion tracking and ROI analysis",
+    ],
+    panelTitle: "Campaign Dashboard",
+    panelMeta: "Last 30 days",
+    metrics: [
+      { label: "Impressions", value: "+15.2K" },
+      { label: "Clicks", value: "1,247" },
+      { label: "CTR", value: "8.2%", accent: "text-sage" },
+      { label: "Quality Score", value: "9/10", accent: "text-sky" },
+    ],
+    caption: "Search, Display, Shopping, and YouTube ad campaigns",
+    tint: "bg-sky-light",
+    href: "/services/google-ads",
+  },
+  {
+    id: "email",
+    label: "Email / SMS",
+    description: "Reach customers with targeted email and SMS marketing that drives sales, growth, and loyalty.",
+    features: ["Automated email sequences", "SMS campaign management", "Audience segmentation", "A/B testing and optimization"],
+    panelTitle: "Email / SMS",
+    panelMeta: "Send",
+    metrics: [
+      { label: "Open Rate", value: "32.5%" },
+      { label: "Click Rate", value: "12.8%", accent: "text-sky" },
+      { label: "Conversion", value: "5.2%", accent: "text-sage" },
+    ],
+    caption: "Targeted messaging that drives engagement and conversions",
+    tint: "bg-sage/50",
+    href: "/services/email-sms",
+  },
+  {
+    id: "seo",
+    label: "SEO",
+    description:
+      "Enhance your search engine visibility with SEO services, including audits, keyword analysis, and optimization.",
+    features: [
+      "Technical SEO audits",
+      "Keyword research and strategy",
+      "On-page optimization",
+      "Link building and authority development",
+    ],
+    panelTitle: "SEO Report",
+    panelMeta: "Ranking #1 for target keywords",
+    metrics: [
+      { label: "Impressions", value: "12.5K" },
+      { label: "Clicks", value: "2.1K", accent: "text-sky" },
+      { label: "Visitors", value: "1.8K", accent: "text-sage" },
+    ],
+    caption: "Improve search visibility and drive organic traffic",
+    tint: "bg-blush-light",
+    href: "/services/seo",
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    description:
+      "Track performance and gain insights with comprehensive analytics and reporting solutions for data-driven decisions.",
+    features: ["Custom dashboard setup", "Goal and conversion tracking", "User behavior analysis", "Regular performance reporting"],
+    panelTitle: "Analytics",
+    panelMeta: "Last 30 days",
+    metrics: [
+      { label: "Users · +12.5%", value: "24,582" },
+      { label: "Sessions · +8.3%", value: "32,147", accent: "text-sky" },
+      { label: "Conversion Rate · +2.1%", value: "4.7%", accent: "text-sage" },
+    ],
+    caption: "Data-driven insights to optimize your marketing strategy",
+    tint: "bg-sky-light",
+    href: "/services/analytics",
+  },
+  {
+    id: "web",
+    label: "Web Development",
+    description:
+      "We create everything from simple to complex websites, with flexible plans and custom solutions tailored to your needs.",
+    features: [
+      "Responsive design for all devices",
+      "SEO-friendly architecture",
+      "Fast loading speeds",
+      "Secure and reliable hosting",
+    ],
+    panelTitle: "www.motionmedia.com",
+    panelMeta: "HTTPS",
+    metrics: [
+      { label: "SSL Secured", value: "HTTPS" },
+      { label: "No Monthly Fees", value: "One-time", accent: "text-sky" },
+      { label: "Uptime", value: "99.9%", accent: "text-sage" },
+    ],
+    caption: "Custom websites and web applications for your business",
+    tint: "bg-sage/50",
+    href: "/services/web-development",
+  },
+]
+
+const ease = [0.16, 1, 0.3, 1] as const
 
 export default function InnovativeServices() {
-  const [activeTab, setActiveTab] = useState("paid-social")
-
-  const tabs = [
-    { id: "paid-social", label: "Paid Social" },
-    { id: "google-ads", label: "Google Ads" },
-    { id: "email", label: "Email / SMS" },
-    { id: "seo", label: "SEO" },
-    { id: "analytics", label: "Analytics" },
-    { id: "web", label: "Web Development" },
-  ]
+  const [activeTab, setActiveTab] = useState(tabs[0].id)
+  const active = tabs.find((t) => t.id === activeTab)!
 
   return (
-    <section className="py-24 bg-black relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl sm:text-5xl font-bold text-white mb-6 lg:text-5xl">High-Demand Solutions You Can Offer:</h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Expand your agency's portfolio instantly with our cutting-edge AI &amp; Web services.
-          </p>
-        </motion.div>
-
-        {/* Tabs */}
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {tabs.map((tab) => (
-            <motion.button
-              key={tab.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                activeTab === tab.id
-                  ? "bg-white text-black"
-                  : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"
-              }`}
-            >
-              {tab.label}
-            </motion.button>
-          ))}
+    <section className="u-section relative">
+      <div className="u-container">
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <Reveal y="1rem">
+            <p className="t-eyebrow mb-5 text-ink/45">What you can sell</p>
+          </Reveal>
+          <SplitText as="h2" className="t-h2 text-balance">
+            High-demand solutions <em className="italic">you can offer.</em>
+          </SplitText>
+          <Reveal delay={0.2}>
+            <p className="t-large mx-auto mt-6 max-w-xl text-ink/60">
+              Expand your agency&apos;s portfolio instantly with our cutting-edge AI &amp; Web services.
+            </p>
+          </Reveal>
         </div>
 
-        {/* Content */}
-        <div className="bg-gray-900/30 border border-gray-800 rounded-3xl p-8 backdrop-blur-sm">
-          {/* Paid Social Tab */}
-          {activeTab === "paid-social" && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
-            >
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-6">Paid Social</h3>
-                <p className="text-gray-400 mb-6">
-                  Drive growth and engagement with data-driven paid social media ads, using targeted strategies to
-                  elevate your brand.
-                </p>
-                <div className="space-y-4 mb-8">
-                  {[
-                    "Audience targeting and segmentation",
-                    "Creative ad development",
-                    "A/B testing and optimization",
-                    "Performance tracking and reporting",
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-start">
-                      <CheckCircle className="w-5 h-5 text-green-400 mr-3 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-300">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link href="/services">
-                  <AnimatedButton className="w-full bg-white text-black hover:bg-gray-100">
-                    <span className="flex items-center justify-center">
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </span>
-                  </AnimatedButton>
-                </Link>
-              </div>
-              <div className="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-                <div className="bg-gray-900 rounded-lg p-4 mb-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="text-sm text-gray-400">Campaign Dashboard</div>
-                    <div className="text-xs text-blue-400">Last 30 days</div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">Impressions</div>
-                      <div className="text-lg font-bold text-white">+15.2K</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">Clicks</div>
-                      <div className="text-lg font-bold text-white">1,247</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">CTR</div>
-                      <div className="text-lg font-bold text-green-400">8.2%</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">Quality Score</div>
-                      <div className="text-lg font-bold text-blue-400">9/10</div>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <h4 className="text-lg font-bold text-white mb-2">Paid Social</h4>
-                  <p className="text-gray-400 text-sm">
-                    Targeted campaigns across Facebook, Instagram, TikTok, and more
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          )}
+        {/* Pill tabs with a sliding indicator */}
+        <Reveal className="mb-12 flex justify-center">
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-mist/70 p-1.5 [scrollbar-width:none]" data-lenis-prevent>
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "relative shrink-0 rounded-full px-4 py-2.5 text-sm transition-colors duration-300 sm:px-5",
+                  activeTab === tab.id ? "text-cream" : "text-ink/60 hover:text-ink",
+                )}
+              >
+                {activeTab === tab.id && (
+                  <motion.span
+                    layoutId="service-tab"
+                    className="absolute inset-0 rounded-full bg-ink"
+                    transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                  />
+                )}
+                <span className="relative">{tab.label}</span>
+              </button>
+            ))}
+          </div>
+        </Reveal>
 
-          {/* Google Ads Tab */}
-          {activeTab === "google-ads" && (
+        <div className="relative min-h-[34rem] md:min-h-[28rem]">
+          <AnimatePresence mode="wait">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
+              key={active.id}
+              initial={{ opacity: 0, y: 24, filter: "blur(12px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+              transition={{ duration: 0.6, ease }}
+              className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-16"
             >
               <div>
-                <h3 className="text-2xl font-bold text-white mb-6">Google Ads</h3>
-                <p className="text-gray-400 mb-6">
-                  Reach customers at the right moment with Google Ads, driving traffic and sales through targeted online
-                  ads.
-                </p>
-                <div className="space-y-4 mb-8">
-                  {[
-                    "Keyword research and selection",
-                    "Ad copy and creative development",
-                    "Landing page optimization",
-                    "Conversion tracking and ROI analysis",
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-start">
-                      <CheckCircle className="w-5 h-5 text-green-400 mr-3 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-300">{feature}</span>
-                    </div>
+                <h3 className="t-h3">{active.label}</h3>
+                <p className="t-large mt-5 text-ink/60">{active.description}</p>
+                <ul className="mt-8 space-y-3">
+                  {active.features.map((feature, i) => (
+                    <motion.li
+                      key={feature}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.6, delay: 0.15 + i * 0.07, ease }}
+                      className="flex items-center gap-3 border-b border-ink/10 pb-3"
+                    >
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-cream">
+                        <Check className="h-3 w-3" />
+                      </span>
+                      <span className="text-ink/80">{feature}</span>
+                    </motion.li>
                   ))}
-                </div>
-                <Link href="/services">
-                  <AnimatedButton className="w-full bg-white text-black hover:bg-gray-100">
-                    <span className="flex items-center justify-center">
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </span>
-                  </AnimatedButton>
-                </Link>
-              </div>
-              <div className="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-                <div className="bg-gray-900 rounded-lg p-4 mb-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="text-sm text-gray-400">Campaign Dashboard</div>
-                    <div className="text-xs text-blue-400">Last 30 days</div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">Impressions</div>
-                      <div className="text-lg font-bold text-white">+15.2K</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">Clicks</div>
-                      <div className="text-lg font-bold text-white">1,247</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">CTR</div>
-                      <div className="text-lg font-bold text-green-400">8.2%</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="text-xs text-gray-400 mb-1">Quality Score</div>
-                      <div className="text-lg font-bold text-blue-400">9/10</div>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <h4 className="text-lg font-bold text-white mb-2">Google Ads</h4>
-                  <p className="text-gray-400 text-sm">Search, Display, Shopping, and YouTube ad campaigns</p>
+                </ul>
+                <div className="mt-10 flex flex-wrap gap-3">
+                  <Link href={active.href}>
+                    <AnimatedButton>
+                      Learn More <ArrowRight className="h-4 w-4" />
+                    </AnimatedButton>
+                  </Link>
+                  <Link href="/services">
+                    <AnimatedButton variant="outline">All services</AnimatedButton>
+                  </Link>
                 </div>
               </div>
-            </motion.div>
-          )}
 
-          {/* Email / SMS Tab */}
-          {activeTab === "email" && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
-            >
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-6">Email / SMS</h3>
-                <p className="text-gray-400 mb-6">
-                  Reach customers with targeted email and SMS marketing that drives sales, growth, and loyalty.
-                </p>
-                <div className="space-y-4 mb-8">
-                  {[
-                    "Automated email sequences",
-                    "SMS campaign management",
-                    "Audience segmentation",
-                    "A/B testing and optimization",
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-start">
-                      <CheckCircle className="w-5 h-5 text-green-400 mr-3 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-300">{feature}</span>
+              {/* Mock panel */}
+              <div className={cn("relative overflow-hidden rounded-[1.75rem] p-5 sm:p-8", active.tint)}>
+                <div className="rounded-2xl bg-cream/90 p-5 shadow-[0_30px_60px_-30px_rgba(18,18,18,0.35)] backdrop-blur">
+                  <div className="mb-5 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                      <span className="ml-2 text-xs text-ink/60">{active.panelTitle}</span>
                     </div>
-                  ))}
-                </div>
-                <Link href="/services">
-                  <AnimatedButton className="w-full bg-white text-black hover:bg-gray-100">
-                    <span className="flex items-center justify-center">
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </span>
-                  </AnimatedButton>
-                </Link>
-              </div>
-              <div className="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-                <div className="bg-gray-900 rounded-lg p-4 mb-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="text-sm text-gray-400">Send</div>
-                    <div className="text-xs text-blue-400">Email / SMS</div>
+                    <span className="rounded-full bg-ink/5 px-2.5 py-1 text-[11px] text-ink/60">{active.panelMeta}</span>
                   </div>
-                  <div className="space-y-3">
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="flex justify-between items-center">
-                        <div className="text-xs text-gray-400">Open Rate</div>
-                        <div className="text-sm font-bold text-green-400">32.5%</div>
-                      </div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="flex justify-between items-center">
-                        <div className="text-xs text-gray-400">Click Rate</div>
-                        <div className="text-sm font-bold text-blue-400">12.8%</div>
-                      </div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="flex justify-between items-center">
-                        <div className="text-xs text-gray-400">Conversion</div>
-                        <div className="text-sm font-bold text-purple-400">5.2%</div>
-                      </div>
-                    </div>
+                  <div className={cn("grid gap-3", active.metrics.length === 4 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-3")}>
+                    {active.metrics.map((m, i) => (
+                      <motion.div
+                        key={m.label}
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 0.2 + i * 0.08, ease }}
+                        className="rounded-xl bg-white p-4 ring-1 ring-ink/5"
+                      >
+                        <p className="text-[11px] text-ink/50">{m.label}</p>
+                        <p className={cn("mt-1 font-serif text-3xl tracking-display", m.accent)}>{m.value}</p>
+                      </motion.div>
+                    ))}
+                  </div>
+                  <div className="mt-5 flex h-16 items-end gap-1.5">
+                    {[40, 55, 35, 70, 50, 85, 65, 90, 75, 100, 80, 95].map((h, i) => (
+                      <motion.span
+                        key={i}
+                        initial={{ height: 0 }}
+                        animate={{ height: `${h}%` }}
+                        transition={{ duration: 0.8, delay: 0.3 + i * 0.04, ease }}
+                        className="flex-1 rounded-t-sm bg-ink/80"
+                      />
+                    ))}
                   </div>
                 </div>
-                <div className="text-center">
-                  <h4 className="text-lg font-bold text-white mb-2">Email / SMS</h4>
-                  <p className="text-gray-400 text-sm">Targeted messaging that drives engagement and conversions</p>
-                </div>
+                <p className="mt-5 text-center text-sm text-ink/70">{active.caption}</p>
               </div>
             </motion.div>
-          )}
-
-          {/* SEO Tab */}
-          {activeTab === "seo" && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
-            >
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-6">SEO</h3>
-                <p className="text-gray-400 mb-6">
-                  Enhance your search engine visibility with SEO services, including audits, keyword analysis, and
-                  optimization.
-                </p>
-                <div className="space-y-4 mb-8">
-                  {[
-                    "Technical SEO audits",
-                    "Keyword research and strategy",
-                    "On-page optimization",
-                    "Link building and authority development",
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-start">
-                      <CheckCircle className="w-5 h-5 text-green-400 mr-3 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-300">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link href="/services">
-                  <AnimatedButton className="w-full bg-white text-black hover:bg-gray-100">
-                    <span className="flex items-center justify-center">
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </span>
-                  </AnimatedButton>
-                </Link>
-              </div>
-              <div className="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-                <div className="bg-gray-900 rounded-lg p-4 mb-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="text-sm text-gray-400">SEO Report</div>
-                    <div className="text-xs text-blue-400">Traffic</div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 mb-3">
-                    <div className="bg-gray-800 rounded-lg p-2 text-center">
-                      <div className="text-xs text-gray-400">Ranking</div>
-                      <div className="text-sm font-bold text-white">Traffic</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-2 text-center">
-                      <div className="text-xs text-gray-400">Ranking</div>
-                      <div className="text-sm font-bold text-white">Ranking</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-2 text-center">
-                      <div className="text-xs text-gray-400">Ranking</div>
-                      <div className="text-sm font-bold text-white">Site Audit</div>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="bg-gray-800 rounded-lg p-2">
-                      <div className="flex justify-between items-center">
-                        <div className="text-xs text-gray-400">Performance</div>
-                        <div className="text-xs font-bold text-green-400">Ranking</div>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <div className="text-sm font-bold text-white">#1</div>
-                        <div className="text-xs text-gray-400">for target keywords</div>
-                      </div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-2">
-                      <div className="flex justify-between items-center">
-                        <div className="text-xs text-gray-400">Impressions</div>
-                        <div className="text-sm font-bold text-white">12.5K</div>
-                      </div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-2">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <div className="text-xs text-gray-400">Clicks</div>
-                          <div className="text-sm font-bold text-white">2.1K</div>
-                        </div>
-                        <div>
-                          <div className="text-xs text-gray-400">Visitors</div>
-                          <div className="text-sm font-bold text-white">1.8K</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <h4 className="text-lg font-bold text-white mb-2">SEO</h4>
-                  <p className="text-gray-400 text-sm">Improve search visibility and drive organic traffic</p>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Analytics Tab */}
-          {activeTab === "analytics" && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
-            >
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-6">Analytics</h3>
-                <p className="text-gray-400 mb-6">
-                  Track performance and gain insights with comprehensive analytics and reporting solutions for
-                  data-driven decisions.
-                </p>
-                <div className="space-y-4 mb-8">
-                  {[
-                    "Custom dashboard setup",
-                    "Goal and conversion tracking",
-                    "User behavior analysis",
-                    "Regular performance reporting",
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-start">
-                      <CheckCircle className="w-5 h-5 text-green-400 mr-3 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-300">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link href="/services">
-                  <AnimatedButton className="w-full bg-white text-black hover:bg-gray-100">
-                    <span className="flex items-center justify-center">
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </span>
-                  </AnimatedButton>
-                </Link>
-              </div>
-              <div className="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-                <div className="bg-gray-900 rounded-lg p-4 mb-4">
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="text-sm text-gray-400">Analytics</div>
-                    <div className="text-xs text-blue-400">Last 30 days</div>
-                  </div>
-                  <div className="space-y-3">
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="flex justify-between items-center mb-1">
-                        <div className="text-xs text-gray-400">Users</div>
-                        <div className="text-xs text-green-400">+12.5%</div>
-                      </div>
-                      <div className="text-sm font-bold text-white">24,582</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="flex justify-between items-center mb-1">
-                        <div className="text-xs text-gray-400">Sessions</div>
-                        <div className="text-xs text-green-400">+8.3%</div>
-                      </div>
-                      <div className="text-sm font-bold text-white">32,147</div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="flex justify-between items-center mb-1">
-                        <div className="text-xs text-gray-400">Conversion Rate</div>
-                        <div className="text-xs text-green-400">+2.1%</div>
-                      </div>
-                      <div className="text-sm font-bold text-white">4.7%</div>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <h4 className="text-lg font-bold text-white mb-2">Analytics</h4>
-                  <p className="text-gray-400 text-sm">Data-driven insights to optimize your marketing strategy</p>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Web Development Tab */}
-          {activeTab === "web" && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
-            >
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-6">Web Development</h3>
-                <p className="text-gray-400 mb-6">
-                  We create everything from simple to complex websites, with flexible plans and custom solutions
-                  tailored to your needs.
-                </p>
-                <div className="space-y-4 mb-8">
-                  {[
-                    "Responsive design for all devices",
-                    "SEO-friendly architecture",
-                    "Fast loading speeds",
-                    "Secure and reliable hosting",
-                  ].map((feature, index) => (
-                    <div key={index} className="flex items-start">
-                      <CheckCircle className="w-5 h-5 text-green-400 mr-3 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-300">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link href="/services">
-                  <AnimatedButton className="w-full bg-white text-black hover:bg-gray-100">
-                    <span className="flex items-center justify-center">
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </span>
-                  </AnimatedButton>
-                </Link>
-              </div>
-              <div className="bg-gray-800/30 border border-gray-700/50 rounded-2xl p-6">
-                <div className="bg-gray-900 rounded-lg p-4 mb-4">
-                  <div className="grid grid-cols-3 gap-3 mb-3">
-                    <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-center">
-                      <div className="text-center">
-                        <div className="text-green-400 text-sm mb-1">SSL Secured</div>
-                        <div className="text-xs text-gray-400">HTTPS</div>
-                      </div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-center">
-                      <div className="text-center">
-                        <div className="text-blue-400 text-sm mb-1">No Monthly Fees</div>
-                        <div className="text-xs text-gray-400">One-time payment</div>
-                      </div>
-                    </div>
-                    <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-center">
-                      <div className="text-center">
-                        <div className="text-purple-400 text-sm mb-1">99.9% Uptime</div>
-                        <div className="text-xs text-gray-400">Reliable hosting</div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-gray-800 rounded-lg p-3 text-center">
-                    <div className="text-sm text-gray-400 mb-1">www.motionmedia.com</div>
-                    <div className="flex justify-center space-x-4 mt-2">
-                      <div className="text-xs text-blue-400">Learn More</div>
-                      <div className="text-xs text-blue-400">Learn More</div>
-                    </div>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <h4 className="text-lg font-bold text-white mb-2">Web Development</h4>
-                  <p className="text-gray-400 text-sm">Custom websites and web applications for your business</p>
-                </div>
-              </div>
-            </motion.div>
-          )}
+          </AnimatePresence>
         </div>
       </div>
     </section>

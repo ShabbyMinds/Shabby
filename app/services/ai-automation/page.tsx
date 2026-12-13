@@ -1,9 +1,6 @@
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import ServiceDetailPage from "@/components/service-detail-page"
-import BackgroundStripes from "@/components/background-stripes"
-import AnimatedBackground from "@/components/animated-background"
-import BackgroundPaths from "@/components/background-paths"
 
 export const metadata = {
   title: "AI Automation Services - ShabbyMinds",
@@ -71,10 +68,7 @@ export default function AIAutomationService() {
   }
 
   return (
-    <div className="relative min-h-screen bg-black">
-      <BackgroundPaths />
-      <AnimatedBackground />
-      <BackgroundStripes />
+    <div className="relative min-h-screen">
 
       <div className="relative z-10">
         <Navbar />

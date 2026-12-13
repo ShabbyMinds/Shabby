@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import type React from "react";
+import { isValidElement, cloneElement } from "react";
 import {
   Brain,
   Globe,
@@ -8,9 +9,7 @@ import {
   Database,
   Users,
   Layers,
-  CheckCircle,
-  ArrowRight,
-  Star,
+  ArrowUpRight,
   Clock,
   Shield,
   Search,
@@ -20,6 +19,22 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import AnimatedButton from "./animated-button";
+import SplitText from "./motion/split-text";
+import Reveal from "./motion/reveal";
+import { cn } from "@/lib/utils";
+
+const tints: Record<string, string> = {
+  blue: "bg-sky-light",
+  cyan: "bg-sky-light",
+  purple: "bg-blush",
+  red: "bg-blush",
+  orange: "bg-blush-light",
+  green: "bg-sage",
+};
+
+function smallIcon(icon: React.ReactNode) {
+  return isValidElement<{ className?: string }>(icon) ? cloneElement(icon, { className: "h-5 w-5" }) : icon;
+}
 
 const services = [
   {
@@ -224,175 +239,123 @@ const services = [
 
 export default function ServicesPage() {
   return (
-    <section className="py-20 md:py-32 bg-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6">
-            Our White Label Services
-          </h1>
-          <p className="text-lg sm:text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-            Comprehensive technology solutions that you can offer to your
-            clients under your brand without any technical expertise.
-          </p>
-          <div className="flex items-center justify-center space-x-2 text-gray-500">
-            <Shield className="w-5 h-5" />
-            <span>Enterprise-grade solutions with 99.9% uptime guarantee</span>
-          </div>
-        </motion.div>
-
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {services.map((service, index) => (
-            <motion.div
-              key={service.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className="bg-gray-900/50 border border-gray-800 rounded-2xl p-8 backdrop-blur-sm hover:border-gray-700 transition-all duration-300 group"
-            >
-              <div className="flex items-center space-x-4 mb-6">
-                <div
-                  className={`w-16 h-16 bg-${service.color}-500/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-                >
-                  <div className={`text-${service.color}-400`}>
-                    {service.icon}
-                  </div>
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-red-400 transition-colors">
-                    {service.title}
-                  </h3>
-                  <div className="flex items-center space-x-2 mt-1">
-                    <Clock className="w-4 h-4 text-gray-500" />
-                    <span className="text-sm text-gray-500">
-                      {service.deliveryTime}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <p className="text-gray-400 leading-relaxed mb-6">
-                {service.description}
+    <>
+      <section className="relative overflow-hidden pb-16 pt-36 md:pt-44">
+        <div aria-hidden className="absolute -left-40 top-0 h-[34rem] w-[34rem] rounded-full bg-blush-light/70 blur-[120px]" />
+        <div className="u-container relative">
+          <Reveal trigger="load" y="1rem">
+            <p className="t-eyebrow mb-6 text-ink/45">Services</p>
+          </Reveal>
+          <SplitText as="h1" trigger="load" delay={0.1} className="t-display max-w-5xl text-balance">
+            Our white label <em className="italic">services.</em>
+          </SplitText>
+          <div className="mt-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <Reveal trigger="load" delay={0.5}>
+              <p className="t-large max-w-2xl text-ink/65">
+                Comprehensive technology solutions that you can offer to your clients under your brand without any
+                technical expertise.
               </p>
+            </Reveal>
+            <Reveal trigger="load" delay={0.7}>
+              <p className="flex items-center gap-2 text-sm text-ink/55">
+                <Shield className="h-4 w-4" />
+                Enterprise-grade solutions with 99.9% uptime guarantee
+              </p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
 
-              <div className="space-y-3 mb-6">
-                {service.features.slice(0, 4).map((feature, featureIndex) => (
-                  <div
-                    key={featureIndex}
-                    className="flex items-center space-x-2"
-                  >
-                    <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
-                    <span className="text-sm text-gray-300">{feature}</span>
-                  </div>
+      {/* Services index */}
+      <section className="u-container pb-24">
+        <Reveal stagger={0.06} className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
+            <Link
+              key={service.id}
+              href={`/services/${service.id}`}
+              className="group relative flex flex-col rounded-[1.75rem] bg-white/70 p-7 ring-1 ring-ink/5 transition-[transform,background-color] duration-700 ease-out-expo hover:-translate-y-1.5 hover:bg-white"
+            >
+              <div className="flex items-start justify-between">
+                <span
+                  className={cn(
+                    "flex h-12 w-12 items-center justify-center rounded-full transition-transform duration-700 ease-out-expo group-hover:rotate-[-10deg] group-hover:scale-110",
+                    tints[service.color] ?? "bg-mist",
+                  )}
+                >
+                  {smallIcon(service.icon)}
+                </span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-ink/10 transition-all duration-700 ease-out-expo group-hover:rotate-45 group-hover:bg-ink group-hover:text-cream group-hover:ring-ink">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
+              <h3 className="t-h4 mt-12">{service.title}</h3>
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-ink/45">
+                <Clock className="h-3 w-3" />
+                {service.deliveryTime}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink/60">{service.description}</p>
+              <div className="mt-6 flex flex-wrap gap-1.5">
+                {service.features.slice(0, 4).map((feature) => (
+                  <span key={feature} className="rounded-full bg-mist/70 px-2.5 py-1 text-[11px] text-ink/70">
+                    {feature}
+                  </span>
                 ))}
                 {service.features.length > 4 && (
-                  <div className="text-sm text-gray-500">
+                  <span className="rounded-full px-2.5 py-1 text-[11px] text-ink/45">
                     +{service.features.length - 4} more features
-                  </div>
+                  </span>
                 )}
               </div>
-
-              <div className="border-t border-gray-800 pt-6">
-                <div className="flex justify-between items-center mb-4">
-                  <div>
-                    <div className="text-sm text-gray-400">Starting Price</div>
-                    <div className="text-lg font-bold text-white">
-                      {service.priceRange}
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-1">
-                    <Star className="w-4 h-4 text-yellow-400" />
-                    <span className="text-sm text-gray-400">Premium</span>
-                  </div>
-                </div>
-
-                <div className="flex gap-2 w-full">
-                  <Link href={`/services/${service.id}`} className="flex-1">
-                    <AnimatedButton className="w-full h-10 bg-red-600 text-white hover:bg-red-700 text-xs sm:text-sm">
-                      Learn More
-                      <ArrowRight className="ml-1 h-3 w-3 sm:ml-2 sm:h-4 sm:w-4" />
-                    </AnimatedButton>
-                  </Link>
-
-                  <Link href="/contact" className="flex-1">
-                    <AnimatedButton
-                      variant="outline"
-                      className="w-full h-10 border-gray-600 text-gray-300 hover:bg-gray-800 text-xs sm:text-sm"
-                    >
-                      Get Quote
-                    </AnimatedButton>
-                  </Link>
-                </div>
+              <div className="mt-auto flex items-center justify-between border-t border-ink/10 pt-5 text-sm" style={{ marginTop: "1.75rem" }}>
+                <span className="text-ink/50">Starting Price</span>
+                <span className="font-medium">{service.priceRange}</span>
               </div>
-            </motion.div>
+            </Link>
           ))}
-        </div>
+        </Reveal>
+      </section>
 
-        {/* Stats Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="mt-20 grid grid-cols-1 md:grid-cols-4 gap-8"
-        >
+      {/* Stats */}
+      <section data-nav="dark" className="bg-ink py-20 text-cream">
+        <Reveal stagger={0.1} className="u-container grid grid-cols-2 gap-y-12 md:grid-cols-4">
           {[
             { number: "500+", label: "Projects Delivered" },
             { number: "99.9%", label: "Uptime Guarantee" },
             { number: "24/7", label: "Support Available" },
             { number: "150+", label: "Happy Partners" },
-          ].map((stat, index) => (
-            <div key={index} className="text-center">
-              <div className="text-3xl font-bold text-white mb-2">
-                {stat.number}
-              </div>
-              <div className="text-gray-400">{stat.label}</div>
+          ].map((stat) => (
+            <div key={stat.label} className="text-center">
+              <div className="font-serif text-5xl tracking-display md:text-6xl">{stat.number}</div>
+              <div className="mt-2 text-sm text-cream/50">{stat.label}</div>
             </div>
           ))}
-        </motion.div>
+        </Reveal>
+      </section>
 
-        {/* CTA Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="mt-20 text-center bg-gray-900/40 border border-gray-800 rounded-2xl p-8 md:p-12"
-        >
-          <div className="flex items-center justify-center mb-6">
-            <Users className="w-12 h-12 text-red-500" />
+      {/* CTA */}
+      <section className="u-section u-container">
+        <Reveal>
+          <div className="flex flex-col items-center rounded-[2rem] bg-blush-light px-6 py-20 text-center">
+            <Users className="mb-6 h-8 w-8" />
+            <SplitText as="h2" className="t-h2 text-balance">
+              Ready to start your <em className="italic">tech agency?</em>
+            </SplitText>
+            <p className="mt-5 max-w-xl text-ink/65">
+              Partner with us to offer these premium services under your brand without any technical expertise.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/become-partner">
+                <AnimatedButton size="lg">Become a Partner</AnimatedButton>
+              </Link>
+              <Link href="/contact">
+                <AnimatedButton variant="outline" size="lg">
+                  Contact Us
+                </AnimatedButton>
+              </Link>
+            </div>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-            Ready to Start Your Tech Agency?
-          </h2>
-          <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
-            Partner with us to offer these premium services under your brand
-            without any technical expertise.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/become-partner">
-              <AnimatedButton className="bg-red-600 text-white hover:bg-red-700 px-8 py-4 text-lg">
-                Become a Partner
-              </AnimatedButton>
-            </Link>
-            <Link href="/contact">
-              <AnimatedButton
-                variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-800 px-8 py-4 text-lg"
-              >
-                Contact Us
-              </AnimatedButton>
-            </Link>
-          </div>
-        </motion.div>
-      </div>
-    </section>
+        </Reveal>
+      </section>
+    </>
   );
 }

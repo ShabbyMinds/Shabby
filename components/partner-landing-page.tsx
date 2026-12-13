@@ -1,55 +1,61 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { useState } from "react"
-import {
-  Check,
-  X,
-  Globe,
-  Smartphone,
-  Zap,
-  Shield,
-  Users,
-  BarChart3,
-  Clock,
-  Star,
-  ArrowRight,
-  Sparkles,
-  TrendingUp,
-  Award,
-  Target,
-} from "lucide-react"
+import { Check, X, Globe, Smartphone, Zap, Shield, Users, BarChart3, Clock, Star, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import AnimatedButton from "./animated-button"
+import SplitText from "./motion/split-text"
+import Reveal from "./motion/reveal"
+import Parallax from "./motion/parallax"
+import { cn } from "@/lib/utils"
+
+const ease = [0.16, 1, 0.3, 1] as const
+
+function Cell({ value, highlight }: { value: boolean | string; highlight?: boolean }) {
+  if (value === true)
+    return (
+      <span className={cn("mx-auto flex h-6 w-6 items-center justify-center rounded-full", highlight ? "bg-ink text-cream" : "bg-ink/10")}>
+        <Check className="h-3.5 w-3.5" />
+      </span>
+    )
+  if (value === false)
+    return (
+      <span className="mx-auto flex h-6 w-6 items-center justify-center rounded-full text-ink/30">
+        <X className="h-3.5 w-3.5" />
+      </span>
+    )
+  return <span className={cn("text-sm", highlight ? "font-medium" : "text-ink/60")}>{value}</span>
+}
 
 const features = [
   {
-    icon: <Globe className="w-6 h-6" />,
+    icon: <Globe className="h-5 w-5" />,
     title: "Professional Design",
     description: "Modern, conversion-optimized landing page design that reflects your brand",
   },
   {
-    icon: <Smartphone className="w-6 h-6" />,
+    icon: <Smartphone className="h-5 w-5" />,
     title: "Mobile Responsive",
     description: "Perfectly optimized for all devices - desktop, tablet, and mobile",
   },
   {
-    icon: <Zap className="w-6 h-6" />,
+    icon: <Zap className="h-5 w-5" />,
     title: "Fast Loading",
     description: "Optimized for speed with 99.9% uptime guarantee",
   },
   {
-    icon: <Shield className="w-6 h-6" />,
+    icon: <Shield className="h-5 w-5" />,
     title: "SSL Security",
     description: "Secure HTTPS connection with SSL certificate included",
   },
   {
-    icon: <Users className="w-6 h-6" />,
+    icon: <Users className="h-5 w-5" />,
     title: "Lead Generation",
     description: "Built-in contact forms and lead capture functionality",
   },
   {
-    icon: <BarChart3 className="w-6 h-6" />,
+    icon: <BarChart3 className="h-5 w-5" />,
     title: "Analytics Ready",
     description: "Google Analytics integration for tracking visitor behavior",
   },
@@ -166,330 +172,235 @@ const testimonials = [
 
 export default function PartnerLandingPageComponent() {
   const [activeTab, setActiveTab] = useState(0)
-
   const tabs = ["Features", "Benefits", "Comparison", "Testimonials"]
 
   return (
-    <section className="py-20 md:py-32 bg-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Hero Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <div className="flex items-center justify-center mb-6">
-            <Sparkles className="w-12 h-12 text-yellow-400 mr-3" />
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white">Partner Landing Page Service</h1>
-          </div>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-            Get a professional landing page for your agency at just $99 with domain, hosting, and everything you need to
-            start generating leads immediately.
-          </p>
-          <div className="flex items-center justify-center space-x-2 text-gray-500 mb-8">
-            <Clock className="w-5 h-5" />
-            <span>Delivered in 3-5 business days</span>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact">
-              <AnimatedButton className="bg-red-600 text-white hover:bg-red-700 px-8 py-4 text-lg">
-                Order Your Landing Page
-                <ArrowRight className="ml-2 h-5 w-5" />
+    <>
+      {/* Hero */}
+      <section className="relative overflow-hidden pb-20 pt-36 md:pt-44">
+        <div aria-hidden className="absolute -right-40 -top-20 h-[34rem] w-[34rem] rounded-full bg-blush-light/80 blur-[120px]" />
+        <div className="u-container relative grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Reveal trigger="load" y="1rem">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-sm ring-1 ring-ink/10">
+                &ldquo;Optional&rdquo; · Partner add-on
+              </span>
+            </Reveal>
+            <SplitText as="h1" trigger="load" delay={0.1} className="t-display mt-8 text-balance">
+              Partner landing page <em className="italic">service.</em>
+            </SplitText>
+            <Reveal trigger="load" delay={0.5}>
+              <p className="t-large mt-8 max-w-xl text-ink/65">
+                Get a professional landing page for your agency at just $99 with domain, hosting, and everything you need
+                to start generating leads immediately.
+              </p>
+              <p className="mt-5 flex items-center gap-2 text-sm text-ink/55">
+                <Clock className="h-4 w-4" /> Delivered in 3-5 business days
+              </p>
+            </Reveal>
+            <Reveal trigger="load" delay={0.7} className="mt-10 flex flex-wrap gap-3">
+              <Link href="/contact">
+                <AnimatedButton size="lg">
+                  Order Your Landing Page <ArrowRight className="h-4 w-4" />
+                </AnimatedButton>
+              </Link>
+              <AnimatedButton
+                variant="outline"
+                size="lg"
+                onClick={() => document.getElementById("details")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                Learn More
               </AnimatedButton>
-            </Link>
-            <AnimatedButton
-              variant="outline"
-              className="border-gray-600 text-gray-300 hover:bg-gray-800 px-8 py-4 text-lg"
-              onClick={() => document.getElementById("details")?.scrollIntoView({ behavior: "smooth" })}
-            >
-              Learn More
-            </AnimatedButton>
+            </Reveal>
           </div>
-        </motion.div>
 
-        {/* Pricing Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="bg-gradient-to-r from-red-500/10 to-yellow-500/10 border border-red-500/20 rounded-2xl p-8 max-w-2xl mx-auto mb-20"
-        >
-          <div className="text-center">
-            <div className="flex items-center justify-center mb-4">
-              <Award className="w-8 h-8 text-yellow-400 mr-2" />
-              <h3 className="text-2xl font-bold text-white">Limited Time Offer</h3>
-            </div>
-            <div className="flex items-baseline justify-center mb-6">
-              <span className="text-5xl font-extrabold text-white">$99</span>
-              <span className="text-gray-400 ml-2">one-time payment</span>
-            </div>
-            <div className="grid grid-cols-2 gap-4 text-sm text-gray-300 mb-6">
-              <div className="flex items-center">
-                <Check className="w-4 h-4 text-green-500 mr-2" />
-                <span>Domain Included</span>
+          {/* Price card */}
+          <Reveal trigger="load" delay={0.8} className="lg:col-span-5">
+            <Parallax from={0} to={-10}>
+              <div className="relative overflow-hidden rounded-[2rem] bg-ink p-8 text-cream shadow-[0_40px_80px_-40px_rgba(18,18,18,0.6)]">
+                <div aria-hidden className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-blush/30 blur-[80px]" />
+                <p className="relative t-eyebrow text-blush">Limited Time Offer</p>
+                <p className="relative mt-6 font-serif text-8xl leading-none tracking-display">$99</p>
+                <p className="relative mt-2 text-cream/50">one-time payment</p>
+                <div className="relative mt-8 grid grid-cols-2 gap-2">
+                  {["Domain Included", "1 Year Hosting", "SSL Certificate", "Mobile Responsive"].map((f) => (
+                    <div key={f} className="flex items-center gap-2 rounded-xl bg-white/[0.06] px-3 py-3 text-sm">
+                      <Check className="h-4 w-4 text-blush" /> {f}
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center">
-                <Check className="w-4 h-4 text-green-500 mr-2" />
-                <span>1 Year Hosting</span>
-              </div>
-              <div className="flex items-center">
-                <Check className="w-4 h-4 text-green-500 mr-2" />
-                <span>SSL Certificate</span>
-              </div>
-              <div className="flex items-center">
-                <Check className="w-4 h-4 text-green-500 mr-2" />
-                <span>Mobile Responsive</span>
-              </div>
-            </div>
-            <p className="text-gray-400 text-sm">
-              <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent font-semibold">
-                "Optional"
-              </span>{" "}
-              - Not required for partnership. Completely optional service.
-            </p>
-          </div>
-        </motion.div>
+            </Parallax>
+          </Reveal>
+        </div>
+      </section>
 
-        {/* Tabs Navigation */}
-        <div id="details" className="mb-12">
-          <div className="flex flex-wrap justify-center gap-4 mb-8">
-            {tabs.map((tab, index) => (
+      {/* Tabs */}
+      <section id="details" className="u-container scroll-mt-24 pb-24 md:pb-32">
+        <Reveal className="mb-12 flex justify-center">
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-mist/70 p-1.5 [scrollbar-width:none]" data-lenis-prevent>
+            {tabs.map((tab, i) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(index)}
-                className={`px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
-                  activeTab === index
-                    ? "bg-red-600 text-white"
-                    : "bg-gray-900 text-gray-400 hover:bg-gray-800 hover:text-white"
-                }`}
+                onClick={() => setActiveTab(i)}
+                className={cn(
+                  "relative shrink-0 rounded-full px-5 py-2.5 text-sm transition-colors duration-300",
+                  activeTab === i ? "text-cream" : "text-ink/60 hover:text-ink",
+                )}
               >
-                {tab}
+                {activeTab === i && (
+                  <motion.span layoutId="lp-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 380, damping: 34 }} />
+                )}
+                <span className="relative">{tab}</span>
               </button>
             ))}
           </div>
+        </Reveal>
 
-          {/* Tab Content */}
+        <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -12, filter: "blur(10px)" }}
+            transition={{ duration: 0.5, ease }}
           >
             {activeTab === 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {features.map((feature, index) => (
-                  <motion.div
-                    key={feature.title}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="bg-gray-900/50 border border-gray-800 rounded-xl p-6 text-center"
-                  >
-                    <div className="w-12 h-12 mx-auto mb-4 bg-red-500/20 rounded-lg flex items-center justify-center">
-                      <div className="text-red-400">{feature.icon}</div>
-                    </div>
-                    <h4 className="text-lg font-semibold text-white mb-3">{feature.title}</h4>
-                    <p className="text-gray-400 text-sm">{feature.description}</p>
-                  </motion.div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {features.map((f, i) => (
+                  <div key={f.title} className="group rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-ink/5">
+                    <span className={cn("flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-700 ease-out-expo group-hover:rotate-[-10deg] group-hover:scale-110", ["bg-blush", "bg-sky-light", "bg-sage"][i % 3])}>
+                      {f.icon}
+                    </span>
+                    <h3 className="t-h4 mt-10">{f.title}</h3>
+                    <p className="mt-2 text-sm text-ink/60">{f.description}</p>
+                  </div>
                 ))}
               </div>
             )}
 
             {activeTab === 1 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {benefits.map((benefit, index) => (
-                  <motion.div
-                    key={benefit.title}
-                    initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="bg-gray-900/50 border border-gray-800 rounded-xl p-8"
-                  >
-                    <div className="flex items-start mb-4">
-                      <TrendingUp className="w-8 h-8 text-green-500 mr-4 flex-shrink-0" />
-                      <div>
-                        <h4 className="text-xl font-bold text-white mb-2">{benefit.title}</h4>
-                        <p className="text-gray-400 mb-4">{benefit.description}</p>
-                        <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3">
-                          <p className="text-green-400 text-sm font-medium">{benefit.stats}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {benefits.map((b) => (
+                  <div key={b.title} className="rounded-[1.5rem] bg-white/70 p-8 ring-1 ring-ink/5">
+                    <h3 className="t-h4">{b.title}</h3>
+                    <p className="mt-2 text-ink/60">{b.description}</p>
+                    <p className="mt-8 border-t border-ink/10 pt-5 font-serif text-2xl">{b.stats}</p>
+                  </div>
                 ))}
               </div>
             )}
 
             {activeTab === 2 && (
-              <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-gray-800">
-                        <th className="text-left p-4 text-white font-semibold">Feature</th>
-                        <th className="text-center p-4 text-gray-400">DIY</th>
-                        <th className="text-center p-4 text-gray-400">Other Agencies</th>
-                        <th className="text-center p-4 text-red-400 font-semibold">ShabbyMinds</th>
+              <div className="overflow-x-auto rounded-[1.5rem] bg-white/70 ring-1 ring-ink/5" data-lenis-prevent>
+                <table className="w-full min-w-[36rem] text-center">
+                  <thead>
+                    <tr className="text-sm">
+                      <th className="p-5 text-left font-medium text-ink/50">Feature</th>
+                      <th className="p-5 font-medium text-ink/50">DIY</th>
+                      <th className="p-5 font-medium text-ink/50">Other Agencies</th>
+                      <th className="bg-blush-light p-5 font-medium">ShabbyMinds</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparisonData.map((row) => (
+                      <tr key={row.feature} className="border-t border-ink/10">
+                        <td className="p-4 text-left text-sm">{row.feature}</td>
+                        <td className="p-4"><Cell value={row.diy} /></td>
+                        <td className="p-4"><Cell value={row.agency} /></td>
+                        <td className="bg-blush-light p-4"><Cell value={row.shabbyminds} highlight /></td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {comparisonData.map((row, index) => (
-                        <tr key={index} className="border-b border-gray-800/50">
-                          <td className="p-4 text-gray-300 font-medium">{row.feature}</td>
-                          <td className="p-4 text-center">
-                            {typeof row.diy === "boolean" ? (
-                              row.diy ? (
-                                <Check className="w-5 h-5 text-green-500 mx-auto" />
-                              ) : (
-                                <X className="w-5 h-5 text-red-500 mx-auto" />
-                              )
-                            ) : (
-                              <span className="text-gray-400 text-sm">{row.diy}</span>
-                            )}
-                          </td>
-                          <td className="p-4 text-center">
-                            {typeof row.agency === "boolean" ? (
-                              row.agency ? (
-                                <Check className="w-5 h-5 text-green-500 mx-auto" />
-                              ) : (
-                                <X className="w-5 h-5 text-red-500 mx-auto" />
-                              )
-                            ) : (
-                              <span className="text-gray-400 text-sm">{row.agency}</span>
-                            )}
-                          </td>
-                          <td className="p-4 text-center">
-                            {typeof row.shabbyminds === "boolean" ? (
-                              row.shabbyminds ? (
-                                <Check className="w-5 h-5 text-green-500 mx-auto" />
-                              ) : (
-                                <X className="w-5 h-5 text-red-500 mx-auto" />
-                              )
-                            ) : (
-                              <span className="text-white font-semibold">{row.shabbyminds}</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
 
             {activeTab === 3 && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {testimonials.map((testimonial, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: index * 0.2 }}
-                    className="bg-gray-900/50 border border-gray-800 rounded-xl p-6"
-                  >
-                    <div className="flex items-center mb-4">
-                      {[...Array(testimonial.rating)].map((_, i) => (
-                        <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {testimonials.map((t, i) => (
+                  <figure key={t.author} className={cn("flex flex-col rounded-[1.75rem] p-8", ["bg-blush-light", "bg-sky-light/50", "bg-sage/30"][i % 3])}>
+                    <div className="flex gap-0.5">
+                      {Array.from({ length: t.rating }).map((_, k) => (
+                        <Star key={k} className="h-4 w-4 fill-ink" />
                       ))}
                     </div>
-                    <p className="text-gray-300 italic mb-4">"{testimonial.quote}"</p>
-                    <div>
-                      <p className="font-medium text-white">{testimonial.author}</p>
-                      <p className="text-sm text-gray-400">{testimonial.role}</p>
-                    </div>
-                  </motion.div>
+                    <blockquote className="mt-6 font-serif text-2xl leading-snug">&ldquo;{t.quote}&rdquo;</blockquote>
+                    <figcaption className="mt-auto pt-8">
+                      <span className="block font-medium">{t.author}</span>
+                      <span className="block text-sm text-ink/55">{t.role}</span>
+                    </figcaption>
+                  </figure>
                 ))}
               </div>
             )}
           </motion.div>
-        </div>
+        </AnimatePresence>
+      </section>
 
-        {/* Stats Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-20"
-        >
+      {/* Stats */}
+      <section data-nav="dark" className="bg-ink py-20 text-cream">
+        <Reveal stagger={0.1} className="u-container grid grid-cols-2 gap-y-12 md:grid-cols-4">
           {[
             { number: "3-5", label: "Days Delivery" },
             { number: "99.9%", label: "Uptime Guarantee" },
             { number: "100+", label: "Landing Pages Created" },
             { number: "$99", label: "All Inclusive Price" },
-          ].map((stat, index) => (
-            <div key={index} className="text-center">
-              <div className="text-3xl font-bold text-white mb-2">{stat.number}</div>
-              <div className="text-gray-400">{stat.label}</div>
+          ].map((stat) => (
+            <div key={stat.label} className="text-center">
+              <div className="font-serif text-5xl tracking-display md:text-6xl">{stat.number}</div>
+              <div className="mt-2 text-sm text-cream/50">{stat.label}</div>
             </div>
           ))}
-        </motion.div>
+        </Reveal>
+      </section>
 
-        {/* Process Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="mb-20"
-        >
-          <h2 className="text-3xl font-bold text-white text-center mb-12">How It Works</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {[
-              { step: "1", title: "Order", description: "Place your order and provide your business details" },
-              { step: "2", title: "Design", description: "We create your custom landing page design" },
-              { step: "3", title: "Review", description: "Review and request any changes needed" },
-              { step: "4", title: "Launch", description: "We launch your site with domain and hosting" },
-            ].map((process, index) => (
-              <div key={index} className="text-center">
-                <div className="w-12 h-12 mx-auto mb-4 bg-red-500/20 rounded-full flex items-center justify-center">
-                  <span className="text-red-400 font-bold">{process.step}</span>
-                </div>
-                <h4 className="text-lg font-semibold text-white mb-2">{process.title}</h4>
-                <p className="text-gray-400 text-sm">{process.description}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+      {/* Process */}
+      <section className="u-section u-container">
+        <SplitText as="h2" className="t-h2 mb-14 text-center">
+          How it <em className="italic">works.</em>
+        </SplitText>
+        <Reveal stagger={0.1} className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          {[
+            { step: "1", title: "Order", description: "Place your order and provide your business details" },
+            { step: "2", title: "Design", description: "We create your custom landing page design" },
+            { step: "3", title: "Review", description: "Review and request any changes needed" },
+            { step: "4", title: "Launch", description: "We launch your site with domain and hosting" },
+          ].map((s) => (
+            <div key={s.step} className="rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-ink/5">
+              <span className="font-serif text-5xl text-ink/20">0{s.step}</span>
+              <h3 className="mt-10 font-medium">{s.title}</h3>
+              <p className="mt-2 text-sm text-ink/60">{s.description}</p>
+            </div>
+          ))}
+        </Reveal>
+      </section>
 
-        {/* CTA Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center bg-gradient-to-r from-gray-900 to-black border border-gray-800 rounded-2xl p-8 md:p-12"
-        >
-          <div className="flex items-center justify-center mb-6">
-            <Target className="w-12 h-12 text-red-500" />
+      {/* CTA */}
+      <section className="u-container pb-24">
+        <Reveal>
+          <div className="flex flex-col items-center rounded-[2rem] bg-blush-light px-6 py-20 text-center">
+            <SplitText as="h2" className="t-h2 text-balance">
+              Ready to get your <em className="italic">landing page?</em>
+            </SplitText>
+            <p className="mt-5 max-w-2xl text-ink/65">
+              Join hundreds of partners who have boosted their credibility and lead generation with our professional
+              landing page service.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/contact">
+                <AnimatedButton size="lg">Order Now - $99</AnimatedButton>
+              </Link>
+              <Link href="/become-partner">
+                <AnimatedButton variant="outline" size="lg">
+                  Become Partner First
+                </AnimatedButton>
+              </Link>
+            </div>
+            <p className="mt-6 text-sm text-ink/50">Remember: This is completely optional. Partnership is always free!</p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">Ready to Get Your Landing Page?</h2>
-          <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
-            Join hundreds of partners who have boosted their credibility and lead generation with our professional
-            landing page service.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact">
-              <AnimatedButton className="bg-red-600 text-white hover:bg-red-700 px-8 py-4 text-lg">
-                Order Now - $99
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </AnimatedButton>
-            </Link>
-            <Link href="/become-partner">
-              <AnimatedButton
-                variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-800 px-8 py-4 text-lg"
-              >
-                Become Partner First
-              </AnimatedButton>
-            </Link>
-          </div>
-          <p className="text-gray-500 text-sm mt-4">
-            Remember: This is completely optional. Partnership is always free!
-          </p>
-        </motion.div>
-      </div>
-    </section>
+        </Reveal>
+      </section>
+    </>
   )
 }

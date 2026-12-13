@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function PartnerLandingPage() {
   return (
-    <div className="relative min-h-screen bg-black">
+    <div className="relative min-h-screen">
       <div className="relative z-10">
         <Navbar />
         <PartnerLandingPageComponent />

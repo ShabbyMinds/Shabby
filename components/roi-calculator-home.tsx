@@ -1,59 +1,47 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { useState } from "react"
-import { DollarSign, TrendingUp, Bot, MessageSquare, Database, Users, Layers, Code, BarChart3 } from 'lucide-react'
+import { Bot, MessageSquare, Database, Users, Layers, Code, Info } from "lucide-react"
+import SplitText from "./motion/split-text"
+import Reveal from "./motion/reveal"
+import { cn } from "@/lib/utils"
 
 const serviceTypes = [
-  {
-    id: "ai-solutions",
-    name: "AI Solutions",
-    icon: <Bot className="w-4 h-4 md:w-5 md:h-5" />,
-    baseValue: 25000,
-    partnerShare: 0.35,
-    description: "Agentic AI & Automation",
-  },
-  {
-    id: "whatsapp",
-    name: "WhatsApp Automation",
-    icon: <MessageSquare className="w-4 h-4 md:w-5 md:h-5" />,
-    baseValue: 8000,
-    partnerShare: 0.40,
-    description: "Business Chat Automation",
-  },
-  {
-    id: "erp",
-    name: "ERP Systems",
-    icon: <Database className="w-4 h-4 md:w-5 md:h-5" />,
-    baseValue: 45000,
-    partnerShare: 0.25,
-    description: "Enterprise Solutions",
-  },
-  {
-    id: "crm",
-    name: "CRM Solutions",
-    icon: <Users className="w-4 h-4 md:w-5 md:h-5" />,
-    baseValue: 15000,
-    partnerShare: 0.30,
-    description: "Customer Management",
-  },
-  {
-    id: "saas",
-    name: "SaaS Products",
-    icon: <Layers className="w-4 h-4 md:w-5 md:h-5" />,
-    baseValue: 35000,
-    partnerShare: 0.35,
-    description: "Complete SaaS Platforms",
-  },
-  {
-    id: "web",
-    name: "Web Development",
-    icon: <Code className="w-4 h-4 md:w-5 md:h-5" />,
-    baseValue: 5000,
-    partnerShare: 0.40,
-    description: "Custom Websites & Apps",
-  },
+  { id: "ai-solutions", name: "AI Solutions", icon: Bot, baseValue: 25000, partnerShare: 0.35, description: "Agentic AI & Automation" },
+  { id: "whatsapp", name: "WhatsApp Automation", icon: MessageSquare, baseValue: 8000, partnerShare: 0.4, description: "Business Chat Automation" },
+  { id: "erp", name: "ERP Systems", icon: Database, baseValue: 45000, partnerShare: 0.25, description: "Enterprise Solutions" },
+  { id: "crm", name: "CRM Solutions", icon: Users, baseValue: 15000, partnerShare: 0.3, description: "Customer Management" },
+  { id: "saas", name: "SaaS Products", icon: Layers, baseValue: 35000, partnerShare: 0.35, description: "Complete SaaS Platforms" },
+  { id: "web", name: "Web Development", icon: Code, baseValue: 5000, partnerShare: 0.4, description: "Custom Websites & Apps" },
 ]
+
+const calculatePartnerEarnings = (projects: number, value: number, share: number) => Math.round(projects * value * share)
+const calculateMonthlyRecurring = (projects: number, value: number, share: number) =>
+  Math.round(projects * value * 0.15 * share)
+const calculateAnnualEarnings = (projects: number, value: number, share: number) =>
+  calculatePartnerEarnings(projects, value, share) + calculateMonthlyRecurring(projects, value, share) * 12
+
+const ease = [0.16, 1, 0.3, 1] as const
+
+function Rolling({ value, className }: { value: string; className?: string }) {
+  return (
+    <span className={cn("relative inline-flex overflow-hidden", className)}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={value}
+          initial={{ y: "100%", opacity: 0, filter: "blur(6px)" }}
+          animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+          exit={{ y: "-100%", opacity: 0, filter: "blur(6px)" }}
+          transition={{ duration: 0.55, ease }}
+          className="inline-block"
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  )
+}
 
 export default function ROICalculatorHome() {
   const [selectedProjects, setSelectedProjects] = useState(3)
@@ -62,237 +50,169 @@ export default function ROICalculatorHome() {
   const selectedServiceType = serviceTypes.find((s) => s.id === selectedService)
   const baseValue = selectedServiceType?.baseValue || 25000
   const partnerShare = selectedServiceType?.partnerShare || 0.4
-
-  const calculatePartnerEarnings = (projects: number, value: number, share: number) => {
-    return Math.round(projects * value * share)
-  }
-
-  const calculateMonthlyRecurring = (projects: number, value: number, share: number) => {
-    return Math.round(projects * value * 0.15 * share)
-  }
-
-  const calculateAnnualEarnings = (projects: number, value: number, share: number) => {
-    const oneTimeEarnings = calculatePartnerEarnings(projects, value, share)
-    const monthlyRecurring = calculateMonthlyRecurring(projects, value, share)
-    return oneTimeEarnings + monthlyRecurring * 12
-  }
+  const annual = calculateAnnualEarnings(selectedProjects, baseValue, partnerShare)
+  const monthly = calculateMonthlyRecurring(selectedProjects, baseValue, partnerShare)
+  const fill = ((selectedProjects - 1) / 9) * 100
+  const ring = Math.min(annual / 500000, 1)
 
   return (
-    <section className="py-16 md:py-24 bg-black relative backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center mb-12 md:mb-16"
-        >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4 md:mb-6">
-            Calculate Your Partner Earnings
-          </h2>
-          <p className="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto">
-            See how much you could earn by white-labeling our solutions for your clients
-          </p>
-        </motion.div>
+    <section className="relative pb-24 pt-16 md:pb-36 md:pt-24">
+      <div className="u-container">
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <Reveal y="1rem">
+            <p className="t-eyebrow mb-5 text-ink/45">Earnings calculator</p>
+          </Reveal>
+          <SplitText as="h2" className="t-h2 text-balance">
+            Calculate your <em className="italic">partner earnings.</em>
+          </SplitText>
+          <Reveal delay={0.2}>
+            <p className="t-large mx-auto mt-6 max-w-xl text-ink/60">
+              See how much you could earn by white-labeling our solutions for your clients
+            </p>
+          </Reveal>
+        </div>
 
-        <div className="bg-gray-900/40 border border-gray-700/30 rounded-2xl md:rounded-3xl p-4 md:p-8 backdrop-blur-sm relative overflow-hidden">
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+        <Reveal>
+          <div className="grid grid-cols-1 gap-3 rounded-[2rem] bg-mist/60 p-3 lg:grid-cols-2">
             {/* Controls */}
-            <div className="space-y-6 md:space-y-8">
-              {/* Service Type Selection */}
-              <div>
-                <label className="block text-base md:text-lg font-medium text-white mb-3 md:mb-4">
-                  Select Service Type
-                </label>
-                <div className="grid grid-cols-2 gap-2 md:gap-3">
-                  {serviceTypes.map((service) => (
-                    <motion.button
+            <div className="rounded-[1.5rem] bg-cream p-6 sm:p-8">
+              <p className="t-eyebrow mb-4 text-ink/50">Select Service Type</p>
+              <div className="grid grid-cols-2 gap-2">
+                {serviceTypes.map((service) => {
+                  const Icon = service.icon
+                  const active = selectedService === service.id
+                  return (
+                    <button
                       key={service.id}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
                       onClick={() => setSelectedService(service.id)}
-                      className={`p-2 md:p-3 rounded-lg md:rounded-xl border transition-all duration-200 text-left ${
-                        selectedService === service.id
-                          ? "bg-red-500/20 border-red-500/50 text-white"
-                          : "bg-gray-800/50 border-gray-700/50 text-gray-300 hover:border-gray-600/50"
-                      }`}
+                      className={cn(
+                        "group relative overflow-hidden rounded-2xl p-3.5 text-left transition-colors duration-500",
+                        active ? "text-cream" : "bg-white ring-1 ring-ink/5 hover:ring-ink/20",
+                      )}
                     >
-                      <div className="flex items-center space-x-2 mb-1">
-                        <div
-                          className={`p-1 md:p-1.5 rounded-md ${
-                            selectedService === service.id ? "bg-red-500/30" : "bg-gray-700/50"
-                          }`}
-                        >
-                          {service.icon}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-medium text-xs md:text-sm leading-tight">{service.name}</div>
-                        </div>
-                      </div>
-                      <div className="text-xs opacity-70 leading-tight">{service.description}</div>
-                    </motion.button>
-                  ))}
+                      {active && (
+                        <motion.span
+                          layoutId="roi-active"
+                          className="absolute inset-0 rounded-2xl bg-ink"
+                          transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                        />
+                      )}
+                      <span className="relative flex items-center gap-2">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className="text-sm font-medium leading-tight">{service.name}</span>
+                      </span>
+                      <span className={cn("relative mt-1 block text-xs", active ? "text-cream/60" : "text-ink/50")}>
+                        {service.description}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="mt-10">
+                <div className="mb-4 flex items-end justify-between">
+                  <p className="t-eyebrow text-ink/50">Monthly Projects</p>
+                  <p className="font-serif text-4xl leading-none">
+                    <Rolling value={String(selectedProjects)} />
+                    <span className="ml-2 font-sans text-sm text-ink/50">projects per month</span>
+                  </p>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value={selectedProjects}
+                  onChange={(e) => setSelectedProjects(Number(e.target.value))}
+                  className="range-ink w-full cursor-pointer"
+                  style={{ background: `linear-gradient(to right, #121212 ${fill}%, rgba(18,18,18,0.12) ${fill}%)` }}
+                  aria-label="Monthly projects"
+                />
+                <div className="mt-2 flex justify-between text-xs text-ink/40">
+                  <span>1 project</span>
+                  <span>10 projects</span>
                 </div>
               </div>
 
-              {/* Projects Slider */}
-              <div>
-                <label className="block text-base md:text-lg font-medium text-white mb-3 md:mb-4">
-                  Monthly Projects
-                </label>
-                <div className="relative">
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    step="1"
-                    value={selectedProjects}
-                    onChange={(e) => setSelectedProjects(Number(e.target.value))}
-                    className="w-full h-2 md:h-3 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                    style={{
-                      background: `linear-gradient(to right, #ef4444 0%, #ef4444 ${((selectedProjects - 1) / (10 - 1)) * 100}%, #374151 ${((selectedProjects - 1) / (10 - 1)) * 100}%, #374151 100%)`,
-                    }}
-                  />
-                  <div className="flex justify-between text-xs md:text-sm text-gray-400 mt-2">
-                    <span>1 project</span>
-                    <span>10 projects</span>
-                  </div>
-                </div>
-                <div className="text-center mt-3 md:mt-4">
-                  <span className="text-2xl md:text-3xl font-bold text-white">{selectedProjects}</span>
-                  <span className="text-gray-400 ml-2 text-sm md:text-base">projects per month</span>
-                </div>
-              </div>
-
-              {/* Data Disclaimer */}
-              <div className="bg-gray-800/30 border border-gray-700/50 rounded-lg md:rounded-xl p-3 md:p-4 my-0 md:py-9">
-                <div className="flex items-center space-x-2 md:space-x-3 mb-2">
-                  <BarChart3 className="w-4 h-4 md:w-5 md:h-5 text-red-400" />
-                  <span className="text-xs md:text-sm font-medium text-white">Partner Program Details</span>
-                </div>
-                <p className="text-xs text-gray-400 leading-relaxed">
-                  As a white-label partner, you earn {Math.round(partnerShare * 100)}% of the project value plus
-                  recurring revenue from maintenance and support. Our team handles all development and technical
-                  support.
+              <div className="mt-8 flex gap-3 rounded-2xl bg-mist/50 p-4 text-sm text-ink/60">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>
+                  As a white-label partner, you earn {Math.round(partnerShare * 100)}% of the project value plus recurring
+                  revenue from maintenance and support. Our team handles all development and technical support.
                 </p>
               </div>
             </div>
 
             {/* Results */}
-            <div className="space-y-6 md:space-y-8">
-              {/* ROI Circle */}
-              <div className="relative w-40 h-40 md:w-48 md:h-48 mx-auto">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="35"
-                    stroke="currentColor"
-                    strokeWidth="6"
-                    fill="none"
-                    className="text-gray-700"
-                  />
-                  <motion.circle
-                    cx="50"
-                    cy="50"
-                    r="35"
-                    stroke="url(#gradient)"
-                    strokeWidth="6"
-                    fill="none"
-                    strokeLinecap="round"
-                    initial={{ strokeDasharray: "0 219.8" }}
-                    animate={{
-                      strokeDasharray: `${Math.min((calculateAnnualEarnings(selectedProjects, baseValue, partnerShare) / 500000) * 219.8, 219.8)} 219.8`,
-                    }}
-                    transition={{ duration: 1, ease: "easeOut" }}
-                  />
-                  <defs>
-                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#ef4444" />
-                      <stop offset="50%" stopColor="#3b82f6" />
-                      <stop offset="100%" stopColor="#10b981" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <motion.div
-                      key={`${selectedProjects}-${selectedService}`}
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="text-xl md:text-2xl font-bold text-white"
-                    >
-                      {Math.round(partnerShare * 100)}%
-                    </motion.div>
-                    <div className="text-gray-400 text-xs md:text-sm">Partner Share</div>
+            <div className="relative overflow-hidden rounded-[1.5rem] bg-ink p-6 text-cream sm:p-8">
+              <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blush/25 blur-[90px]" />
+              <div className="relative flex flex-col items-center">
+                <div className="relative h-44 w-44">
+                  <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.08)" strokeWidth="3" fill="none" />
+                    <motion.circle
+                      cx="50"
+                      cy="50"
+                      r="42"
+                      stroke="#f4c5fa"
+                      strokeWidth="3"
+                      fill="none"
+                      strokeLinecap="round"
+                      pathLength={1}
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: ring }}
+                      transition={{ duration: 1, ease }}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-serif text-5xl">
+                      <Rolling value={`${Math.round(partnerShare * 100)}%`} />
+                    </span>
+                    <span className="text-xs text-cream/50">Partner Share</span>
                   </div>
                 </div>
               </div>
 
-              {/* Revenue Cards */}
-              <div className="grid grid-cols-2 gap-3 md:gap-4">
-                <div className="bg-gray-800/50 rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-700/50 text-center">
-                  <DollarSign className="w-6 h-6 md:w-8 md:h-8 text-green-400 mx-auto mb-2" />
-                  <motion.div
-                    key={`monthly-${selectedProjects}-${selectedService}`}
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="text-lg md:text-2xl font-bold text-white mb-1"
-                  >
-                    ${calculateMonthlyRecurring(selectedProjects, baseValue, partnerShare).toLocaleString()}
-                  </motion.div>
-                  <div className="text-gray-400 text-xs md:text-sm">Monthly Recurring</div>
+              <div className="relative mt-8 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+                  <p className="text-xs text-cream/50">Monthly Recurring</p>
+                  <p className="mt-2 font-serif text-3xl sm:text-4xl">
+                    <Rolling value={`$${monthly.toLocaleString()}`} />
+                  </p>
                 </div>
-
-                <div className="bg-gray-800/50 rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-700/50 text-center">
-                  <TrendingUp className="w-6 h-6 md:w-8 md:h-8 text-blue-400 mx-auto mb-2" />
-                  <motion.div
-                    key={`annual-${selectedProjects}-${selectedService}`}
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="text-lg md:text-2xl font-bold text-white mb-1"
-                  >
-                    ${calculateAnnualEarnings(selectedProjects, baseValue, partnerShare).toLocaleString()}
-                  </motion.div>
-                  <div className="text-gray-400 text-xs md:text-sm">Annual Earnings</div>
-                </div>
-              </div>
-
-              {/* Project Value Card */}
-              <div className="bg-gradient-to-r from-red-500/10 to-blue-500/10 border border-red-500/20 rounded-xl md:rounded-2xl p-4 md:p-6">
-                <div className="text-center">
-                  <h3 className="text-base md:text-lg font-bold text-white mb-2">Project Value Breakdown</h3>
-                  <div className="grid grid-cols-2 gap-3 md:gap-4 text-sm">
-                    <div>
-                      <div className="text-gray-400 text-xs md:text-sm">Project Value</div>
-                      <div className="text-lg md:text-xl font-bold text-white">${baseValue.toLocaleString()}</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-400 text-xs md:text-sm">Your Earnings</div>
-                      <div className="text-lg md:text-xl font-bold text-green-400">
-                        ${Math.round(baseValue * partnerShare).toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Partner Program and Pricing Disclaimers */}
-              <div className="space-y-3">
-                
-                <div className="bg-yellow-900/20 border border-yellow-600/30 rounded-lg p-3 md:p-4">
-                  <div className="flex items-center space-x-2 md:space-x-3 mb-2">
-                    <span className="text-yellow-400 text-xs md:text-sm">⚠️</span>
-                    <span className="text-xs md:text-sm font-medium text-yellow-200">Pricing Disclaimer</span>
-                  </div>
-                  <p className="text-xs text-yellow-100/80 leading-relaxed">
-                    Predicted amounts based on standard pricing. Actual prices may vary depending on project complexity and requirements.
+                <div className="rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+                  <p className="text-xs text-cream/50">Annual Earnings</p>
+                  <p className="mt-2 font-serif text-3xl text-blush sm:text-4xl">
+                    <Rolling value={`$${annual.toLocaleString()}`} />
                   </p>
                 </div>
               </div>
+
+              <div className="relative mt-3 rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+                <p className="text-xs text-cream/50">Project Value Breakdown</p>
+                <div className="mt-3 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-cream/50">Project Value</p>
+                    <p className="text-xl font-medium">
+                      <Rolling value={`$${baseValue.toLocaleString()}`} />
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-cream/50">Your Earnings</p>
+                    <p className="text-xl font-medium text-sage">
+                      <Rolling value={`$${Math.round(baseValue * partnerShare).toLocaleString()}`} />
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <p className="relative mt-5 text-xs leading-relaxed text-cream/40">
+                ⚠️ Pricing Disclaimer: Predicted amounts based on standard pricing. Actual prices may vary depending on
+                project complexity and requirements.
+              </p>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )

@@ -1,15 +1,19 @@
 "use client"
 
-import { motion } from "framer-motion"
 import { useState } from "react"
-import { ChevronDown, ChevronUp, MessageCircle, Shield, DollarSign, Users, Zap, Clock } from 'lucide-react'
+import { motion, AnimatePresence } from "framer-motion"
+import { MessageCircle, Shield, DollarSign, Users, Zap, Clock } from "lucide-react"
 import AnimatedButton from "./animated-button"
 import Link from "next/link"
+import SplitText from "./motion/split-text"
+import Reveal from "./motion/reveal"
+import Drawer from "./motion/drawer"
+import { cn } from "@/lib/utils"
 
 const faqCategories = [
   {
     title: "Partnership Program",
-    icon: <Users className="w-5 h-5" />,
+    icon: <Users className="h-4 w-4" />,
     faqs: [
       {
         question: "What is the ShabbyMinds Partnership Program?",
@@ -40,7 +44,7 @@ const faqCategories = [
   },
   {
     title: "Services & Solutions",
-    icon: <Zap className="w-5 h-5" />,
+    icon: <Zap className="h-4 w-4" />,
     faqs: [
       {
         question: "What services can I offer to my clients?",
@@ -71,7 +75,7 @@ const faqCategories = [
   },
   {
     title: "Pricing & Payments",
-    icon: <DollarSign className="w-5 h-5" />,
+    icon: <DollarSign className="h-4 w-4" />,
     faqs: [
       {
         question: "How does the pricing structure work?",
@@ -102,7 +106,7 @@ const faqCategories = [
   },
   {
     title: "Support & Training",
-    icon: <Shield className="w-5 h-5" />,
+    icon: <Shield className="h-4 w-4" />,
     faqs: [
       {
         question: "What kind of support do you provide?",
@@ -133,7 +137,7 @@ const faqCategories = [
   },
   {
     title: "Getting Started",
-    icon: <Clock className="w-5 h-5" />,
+    icon: <Clock className="h-4 w-4" />,
     faqs: [
       {
         question: "How do I apply to become a partner?",
@@ -165,149 +169,113 @@ const faqCategories = [
 ]
 
 export default function FAQPage() {
-  const [openItems, setOpenItems] = useState<string[]>([])
   const [activeCategory, setActiveCategory] = useState(0)
-
-  const toggleItem = (id: string) => {
-    setOpenItems((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
-  }
+  const category = faqCategories[activeCategory]
 
   return (
-    <div className="min-h-screen bg-black pt-20">
-      {/* Hero Section */}
-      <section className="py-20 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">Frequently Asked Questions</h1>
-            <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-              Everything you need to know about our partnership program, services, and how to get started.
-            </p>
-            <div className="flex items-center justify-center space-x-2 text-gray-500">
-              <MessageCircle className="w-5 h-5" />
-              <span>Can't find what you're looking for? Contact our support team</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* FAQ Content */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            {/* Category Navigation */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-24">
-                <h3 className="text-lg font-semibold text-white mb-4">Categories</h3>
-                <nav className="space-y-2">
-                  {faqCategories.map((category, index) => (
-                    <motion.button
-                      key={category.title}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.5, delay: index * 0.1 }}
-                      onClick={() => setActiveCategory(index)}
-                      className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
-                        activeCategory === index
-                          ? "bg-red-600 text-white"
-                          : "bg-gray-900 text-gray-400 hover:bg-gray-800 hover:text-white"
-                      }`}
-                    >
-                      {category.icon}
-                      <span className="font-medium">{category.title}</span>
-                    </motion.button>
-                  ))}
-                </nav>
-              </div>
-            </div>
-
-            {/* FAQ Items */}
-            <div className="lg:col-span-3">
-              <motion.div
-                key={activeCategory}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="space-y-4"
-              >
-                <h2 className="text-2xl font-bold text-white mb-6 flex items-center space-x-3">
-                  {faqCategories[activeCategory].icon}
-                  <span>{faqCategories[activeCategory].title}</span>
-                </h2>
-
-                {faqCategories[activeCategory].faqs.map((faq, index) => {
-                  const itemId = `${activeCategory}-${index}`
-                  const isOpen = openItems.includes(itemId)
-
-                  return (
-                    <motion.div
-                      key={itemId}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: index * 0.1 }}
-                      className="bg-gray-900/50 border border-gray-800 rounded-lg overflow-hidden"
-                    >
-                      <button
-                        onClick={() => toggleItem(itemId)}
-                        className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-800/50 transition-colors"
-                      >
-                        <h3 className="text-lg font-semibold text-white pr-4">{faq.question}</h3>
-                        <div className="flex-shrink-0">
-                          {isOpen ? (
-                            <ChevronUp className="w-5 h-5 text-red-500" />
-                          ) : (
-                            <ChevronDown className="w-5 h-5 text-gray-400" />
-                          )}
-                        </div>
-                      </button>
-
-                      <motion.div
-                        initial={false}
-                        animate={{
-                          height: isOpen ? "auto" : 0,
-                          opacity: isOpen ? 1 : 0,
-                        }}
-                        transition={{ duration: 0.3 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="px-6 pb-4">
-                          <p className="text-gray-400 leading-relaxed">{faq.answer}</p>
-                        </div>
-                      </motion.div>
-                    </motion.div>
-                  )
-                })}
-              </motion.div>
-            </div>
+    <div className="min-h-screen">
+      {/* Hero */}
+      <section className="relative overflow-hidden pb-16 pt-36 md:pt-44">
+        <div aria-hidden className="absolute -right-40 -top-20 h-[34rem] w-[34rem] rounded-full bg-sky-light/40 blur-[120px]" />
+        <div className="u-container relative">
+          <Reveal trigger="load" y="1rem">
+            <p className="t-eyebrow mb-6 text-ink/45">FAQs</p>
+          </Reveal>
+          <SplitText as="h1" trigger="load" delay={0.1} className="t-display max-w-4xl text-balance">
+            Frequently asked <em className="italic">questions.</em>
+          </SplitText>
+          <div className="mt-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <Reveal trigger="load" delay={0.5}>
+              <p className="t-large max-w-2xl text-ink/65">
+                Everything you need to know about our partnership program, services, and how to get started.
+              </p>
+            </Reveal>
+            <Reveal trigger="load" delay={0.7}>
+              <Link href="/contact" className="group flex items-center gap-2 text-sm text-ink/60 transition-colors hover:text-ink">
+                <MessageCircle className="h-4 w-4" />
+                <span className="underline decoration-ink/20 underline-offset-4 transition-colors group-hover:decoration-ink">
+                  Can&apos;t find what you&apos;re looking for? Contact our support team
+                </span>
+              </Link>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 border-t border-gray-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6">Still have questions?</h2>
-            <p className="text-xl text-gray-400 mb-8">
-              Our team is here to help you succeed. Get in touch and we'll answer any questions you have about our
+      {/* Content */}
+      <section className="u-container pb-24 md:pb-32">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <aside className="lg:col-span-4">
+            <div className="lg:sticky lg:top-28">
+              <p className="t-eyebrow mb-4 text-ink/45">Categories</p>
+              <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:px-0" data-lenis-prevent>
+                {faqCategories.map((c, index) => (
+                  <button
+                    key={c.title}
+                    onClick={() => setActiveCategory(index)}
+                    className={cn(
+                      "relative flex shrink-0 items-center gap-3 rounded-full px-5 py-3 text-left text-sm transition-colors duration-300 lg:rounded-2xl",
+                      activeCategory === index ? "text-cream" : "text-ink/60 hover:text-ink",
+                    )}
+                  >
+                    {activeCategory === index && (
+                      <motion.span
+                        layoutId="faq-cat"
+                        className="absolute inset-0 rounded-full bg-ink lg:rounded-2xl"
+                        transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative">{c.icon}</span>
+                    <span className="relative font-medium">{c.title}</span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </aside>
+
+          <div className="lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeCategory}
+                initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -12, filter: "blur(10px)" }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <h2 className="t-h3 mb-8 flex items-center gap-3">{category.title}</h2>
+                <Drawer
+                  key={activeCategory}
+                  items={category.faqs.map((faq, i) => ({ id: `${activeCategory}-${i}`, title: faq.question, content: faq.answer }))}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="u-container pb-24">
+        <Reveal>
+          <div className="flex flex-col items-center rounded-[2rem] bg-blush-light px-6 py-20 text-center">
+            <SplitText as="h2" className="t-h2">
+              Still have <em className="italic">questions?</em>
+            </SplitText>
+            <p className="t-large mt-5 max-w-2xl text-ink/65">
+              Our team is here to help you succeed. Get in touch and we&apos;ll answer any questions you have about our
               partnership program.
             </p>
-            <div className="flex flex-row gap-2 sm:gap-4 justify-center">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href="/contact">
-                <AnimatedButton className="bg-red-600 text-white hover:bg-red-700 px-4 py-2 text-sm sm:px-8 sm:py-3 sm:text-base">
-                  Contact Support
-                </AnimatedButton>
+                <AnimatedButton size="lg">Contact Support</AnimatedButton>
               </Link>
               <Link href="/become-partner">
-                <AnimatedButton className="bg-white text-black hover:bg-gray-100 px-4 py-2 text-sm sm:px-8 sm:py-3 sm:text-base">Apply Now</AnimatedButton>
+                <AnimatedButton variant="outline" size="lg">
+                  Apply Now
+                </AnimatedButton>
               </Link>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </Reveal>
       </section>
     </div>
   )

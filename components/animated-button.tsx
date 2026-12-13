@@ -1,14 +1,14 @@
 "use client"
 
 import type * as React from "react"
-import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { useRouter } from "next/navigation"
 
 interface AnimatedButtonProps {
   children: React.ReactNode
   className?: string
-  variant?: "default" | "outline" | "ghost" | "slim"
+  /** default = ink pill, outline = hairline pill, light = cream pill (for dark sections), ghost, slim */
+  variant?: "default" | "outline" | "ghost" | "slim" | "light" | "brand"
   size?: "default" | "sm" | "lg"
   onClick?: () => void
   type?: "button" | "submit"
@@ -16,23 +16,24 @@ interface AnimatedButtonProps {
   disabled?: boolean
 }
 
-const itemVariants = {
-  initial: { rotateX: 0, opacity: 1 },
-  hover: { rotateX: -90, opacity: 0 },
+const sizeClasses = {
+  sm: "h-9 px-4 text-sm",
+  default: "h-12 px-6 text-[0.95rem]",
+  lg: "h-14 px-8 text-base",
 }
 
-const backVariants = {
-  initial: { rotateX: 90, opacity: 0 },
-  hover: { rotateX: 0, opacity: 1 },
+const variantClasses = {
+  default: "bg-ink text-cream hover:bg-ink/85",
+  brand: "bg-brand text-white hover:bg-brand-dark",
+  light: "bg-cream text-ink hover:bg-white/80",
+  outline: "bg-transparent text-ink ring-1 ring-inset ring-ink/20 hover:ring-ink/70",
+  ghost: "bg-transparent text-ink hover:bg-ink/5",
+  slim: "bg-ink text-cream hover:bg-ink/85",
 }
 
-const sharedTransition = {
-  type: "spring",
-  stiffness: 200,
-  damping: 15,
-  duration: 0.2,
-}
-
+/**
+ * Pill button with a vertical text-roll on hover and a soft press.
+ */
 export default function AnimatedButton({
   children,
   className,
@@ -44,97 +45,54 @@ export default function AnimatedButton({
   disabled = false,
 }: AnimatedButtonProps) {
   const router = useRouter()
-  
-  const sizeClasses = {
-    sm: "px-4 py-2 text-sm",
-    default: "px-6 py-2.5",
-    lg: "px-8 py-3 text-lg",
-  }
-
-  const variantClasses = {
-    default: "bg-white text-black hover:bg-gray-100",
-    outline: "border border-gray-300 bg-transparent hover:bg-gray-50",
-    ghost: "bg-transparent hover:bg-gray-100",
-    slim: "bg-white text-black hover:bg-gray-100 px-6 py-2 text-sm",
-  }
 
   const handleClick = () => {
-    const buttonText = typeof children === 'string' ? children.toLowerCase() : ''
-    
-    if (buttonText.includes('request') || buttonText.includes('lending')) {
-      router.push('/partner-landing-page')
+    const buttonText = typeof children === "string" ? children.toLowerCase() : ""
+    if (buttonText.includes("request") || buttonText.includes("lending")) {
+      router.push("/partner-landing-page")
     } else if (onClick) {
       onClick()
     }
   }
 
-  const buttonContent = (
-    <motion.div
+  const inner = (
+    <span
       className={cn(
-        "relative inline-block rounded-xl overflow-visible group",
-        disabled && "opacity-50 cursor-not-allowed",
+        "group/btn relative inline-flex w-full select-none items-center justify-center overflow-hidden rounded-full font-medium",
+        "transition-[background-color,box-shadow,transform] duration-300 ease-out-expo active:scale-[0.97]",
+        sizeClasses[variant === "slim" ? "sm" : size],
+        variantClasses[variant],
+        disabled && "pointer-events-none opacity-50",
+        className,
       )}
-      style={{ perspective: "600px" }}
-      whileHover={disabled ? undefined : "hover"}
-      initial="initial"
     >
-      {/* Rainbow border on hover */}
-      <motion.div
-        className="absolute -inset-1.5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-0"
-        style={{
-          background: "linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3)",
-          backgroundSize: "400% 400%",
-        }}
-        animate={{
-          backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-      />
-
-      <motion.div
-        className={cn(
-          "relative z-10 rounded-xl transition-colors font-medium flex items-center justify-center w-full h-full px-9",
-          sizeClasses[size],
-          variantClasses[variant],
-          className,
-        )}
-        variants={itemVariants}
-        transition={sharedTransition}
-        style={{ transformStyle: "preserve-3d", transformOrigin: "center bottom" }}
-      >
-        {children}
-      </motion.div>
-      <motion.div
-        className={cn(
-          "absolute inset-0 z-10 rounded-xl transition-colors font-medium flex items-center justify-center w-full h-full",
-          sizeClasses[size],
-          variantClasses[variant],
-          className,
-        )}
-        variants={backVariants}
-        transition={sharedTransition}
-        style={{ transformStyle: "preserve-3d", transformOrigin: "center top", rotateX: 90 }}
-      >
-        {children}
-      </motion.div>
-    </motion.div>
+      <span className="relative block overflow-hidden">
+        <span className="flex items-center justify-center gap-2 transition-transform duration-500 ease-out-expo group-hover/btn:-translate-y-[110%]">
+          {children}
+        </span>
+        <span
+          aria-hidden
+          className="absolute inset-0 flex translate-y-[110%] items-center justify-center gap-2 transition-transform duration-500 ease-out-expo group-hover/btn:translate-y-0"
+        >
+          {children}
+        </span>
+      </span>
+    </span>
   )
+
+  const outer = cn("inline-flex", className?.split(" ").includes("w-full") && "w-full")
 
   if (href) {
     return (
-      <a href={href} className="inline-block">
-        {buttonContent}
+      <a href={href} className={outer}>
+        {inner}
       </a>
     )
   }
 
   return (
-    <button type={type} onClick={handleClick} disabled={disabled} className="inline-block">
-      {buttonContent}
+    <button type={type} onClick={handleClick} disabled={disabled} className={outer}>
+      {inner}
     </button>
   )
 }
