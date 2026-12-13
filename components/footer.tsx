@@ -30,6 +30,7 @@ const companyLinks = [
   { name: "Success Stories", href: "/success-stories" },
   { name: "Partner Landing Page", href: "/partner-landing-page" },
   { name: "FAQ", href: "/faq" },
+  { name: "Careers", href: "/careers" },
   { name: "Contact", href: "/contact" },
 ]
 
