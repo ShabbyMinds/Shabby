@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils"
  *
  * Every <FloatItem depth={0..1}> lives on its own plane:
  *  - far items (low depth) are small, faint and fully blurred out; near items are crisp
- *  - drift: far items float up out of the window (blurring out) and rise back from below
- *    (blurring in); mid/near items bob in place and periodically dissolve into a blur and return
+ *  - drift: every item floats up out of the window like it has no weight (blurring out) and
+ *    rises back from below (blurring in), swaying and tilting gently; near items rise slower
  *  - scroll: nearer planes travel further as the page scrolls (parallax between planes)
  *  - pointer: nearer planes follow the mouse more strongly
  * so the planes always move relative to one another.
@@ -35,6 +35,7 @@ export default function Floating({ children, className }: { children: React.Reac
     // the top and blur back in as they rise from the bottom.
     // Mid/near planes bob in place and every few seconds dissolve into a blur, then come back.
     const visTimelines = new Map<HTMLElement, gsap.core.Timeline>()
+    const swayTimelines = new Map<HTMLElement, gsap.core.Timeline>()
     const visLayer = (el: HTMLElement) => el.querySelector<HTMLElement>("[data-scroll-layer]")!
     const HIDDEN = { opacity: 0, filter: "blur(22px)", scale: 0.9 }
     const SHOWN = { opacity: 1, filter: "blur(0px)", scale: 1 }
@@ -45,26 +46,20 @@ export default function Floating({ children, className }: { children: React.Reac
         visTimelines.get(el)?.kill()
         const depth = depthOf(el)
         const vis = visLayer(el)
-        if (!speeds.has(el)) speeds.set(el, baseSpeed * (0.35 + depth) * gsap.utils.random(0.6, 1))
+        // Weightless drift: every card rises; near cards rise slower so they stay readable longer
+        if (!speeds.has(el)) speeds.set(el, baseSpeed * (1.3 - 0.75 * depth) * gsap.utils.random(0.8, 1.15))
         const speed = speeds.get(el)!
 
-        if (depth >= 0.5) {
-          const bob = gsap.timeline({ repeat: -1, yoyo: true })
-          bob.to(el, { y: -gsap.utils.random(14, 34) * depth, duration: gsap.utils.random(2.8, 4.4), ease: "sine.inOut" })
-          timelines.set(el, bob)
-
-          gsap.set(vis, SHOWN)
-          const breathe = gsap.timeline({
-            repeat: -1,
-            delay: gsap.utils.random(2.5, 7),
-            repeatDelay: gsap.utils.random(5, 9),
-          })
-          breathe
-            .to(vis, { ...HIDDEN, duration: 1.1, ease: "power2.in" })
-            .to(vis, { ...SHOWN, duration: 1.4, ease: "power3.out" }, "+=1.2")
-          visTimelines.set(el, breathe)
-          return
-        }
+        // Zero-gravity sway: a slow side-to-side drift and tilt on top of the rise
+        swayTimelines.get(el)?.kill()
+        const sway = gsap.timeline({ repeat: -1, yoyo: true })
+        sway.to(vis, {
+          x: gsap.utils.random(-1, 1) * (10 + 22 * depth),
+          rotation: gsap.utils.random(-1, 1) * (1.5 + 3 * depth),
+          duration: gsap.utils.random(4, 7),
+          ease: "sine.inOut",
+        })
+        swayTimelines.set(el, sway)
 
         const y = Number(gsap.getProperty(el, "y")) || 0
         const rect = el.getBoundingClientRect()
@@ -150,6 +145,7 @@ export default function Floating({ children, className }: { children: React.Reac
       window.removeEventListener("pointermove", onPointer)
       timelines.forEach((tl) => tl.kill())
       visTimelines.forEach((tl) => tl.kill())
+      swayTimelines.forEach((tl) => tl.kill())
       scrollTweens.forEach((tw) => {
         tw.scrollTrigger?.kill()
         tw.kill()
