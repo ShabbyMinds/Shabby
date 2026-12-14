@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ArrowRight, ArrowUpRight, Briefcase, Check, FileText, GraduationCap, MapPin, Plus, Send, Upload, X } from "lucide-react"
 import SplitText from "./motion/split-text"
 import Reveal from "./motion/reveal"
-import { roles, type Role, type RoleType } from "@/lib/careers"
+import { perks as rolePerks, roles, type Role, type RoleType } from "@/lib/careers"
 import { cn } from "@/lib/utils"
 
 type Filter = "all" | RoleType
@@ -30,7 +30,7 @@ export default function CareersPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [selected, setSelected] = useState("")
   const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState<{ ref: string; role: string; name: string; email: string } | null>(null)
+  const [done, setDone] = useState<{ ref: string; role: string; name: string; email: string; emailed: boolean } | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const [error, setError] = useState("")
@@ -69,6 +69,7 @@ export default function CareersPage() {
           role: json.role,
           name: String(data.get("name") || "").trim().split(/\s+/)[0],
           email: String(data.get("email") || "").trim(),
+          emailed: !!json.emailed,
         })
         formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
       } else if (res.status === 413) {
@@ -234,6 +235,10 @@ export default function CareersPage() {
                         className="overflow-hidden"
                       >
                         <div className="grid grid-cols-1 gap-8 pb-8 md:grid-cols-2">
+                          <div className="md:col-span-2">
+                            <p className="t-eyebrow mb-3 text-ink/45">About the role</p>
+                            <p className="max-w-3xl text-lg leading-relaxed text-ink/75">{role.about}</p>
+                          </div>
                           <div>
                             <p className="t-eyebrow mb-3 text-ink/45">You will</p>
                             <ul className="space-y-2">
@@ -251,6 +256,28 @@ export default function CareersPage() {
                               {role.lookingFor.map((x) => (
                                 <li key={x} className="flex items-start gap-3 text-ink/75">
                                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />
+                                  {x}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div>
+                            <p className="t-eyebrow mb-3 text-ink/45">Nice to have</p>
+                            <ul className="space-y-2">
+                              {role.niceToHave.map((x) => (
+                                <li key={x} className="flex items-start gap-3 text-ink/65">
+                                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full ring-1 ring-ink/40" />
+                                  {x}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="rounded-2xl bg-white/60 p-6 ring-1 ring-ink/5">
+                            <p className="t-eyebrow mb-3 text-ink/45">What you get</p>
+                            <ul className="space-y-2">
+                              {rolePerks[role.type].map((x) => (
+                                <li key={x} className="flex items-start gap-3 text-ink/75">
+                                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
                                   {x}
                                 </li>
                               ))}
@@ -327,7 +354,11 @@ export default function CareersPage() {
                     <dd className="truncate font-medium">{done.email}</dd>
                   </div>
                 </dl>
-                <p className="mt-6 text-ink/60">We read every application and reply within a week. Keep your reference number for any questions.</p>
+                <p className="mt-6 text-ink/60">
+                  {done.emailed
+                    ? "We've emailed you a confirmation with your reference number. We read every application and reply within a week."
+                    : "We read every application and reply within a week. Keep your reference number for any questions."}
+                </p>
                 <button
                   onClick={() => {
                     setDone(null)

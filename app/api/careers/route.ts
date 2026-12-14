@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server"
-import { Binary, ObjectId } from "mongodb"
+import { Binary, ObjectId, type Db } from "mongodb"
 import { z } from "zod"
 import { getDb } from "@/lib/mongodb"
 import { roleBySlug } from "@/lib/careers"
+import { careersFrom, mailConfigured, sendMail } from "@/lib/mail"
+import { applicationConfirmation } from "@/lib/career-email"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -52,6 +54,31 @@ function resumeKind(buf: Buffer): { ext: string; mime: string } | null {
   return null
 }
 
+/** A random 6-digit starting point, so the first reference isn't SM-000001. */
+const randomStart = () => 100000 + Math.floor(Math.random() * 400000)
+
+/**
+ * Next application reference: one counter document in "counters" whose seq goes up by 1 per
+ * application ($inc is atomic, so two people applying at once never get the same number).
+ * The first application creates the counter at a random 6-digit number.
+ */
+async function nextRef(db: Db): Promise<string> {
+  const counters = db.collection<{ _id: string; seq: number }>("counters")
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const doc = await counters.findOneAndUpdate({ _id: "career_ref" }, { $inc: { seq: 1 } }, { returnDocument: "after" })
+    if (doc) return `SM-${doc.seq}`
+    try {
+      const seq = randomStart()
+      await counters.insertOne({ _id: "career_ref", seq })
+      return `SM-${seq}`
+    } catch (err) {
+      // Another request created the counter at the same moment: loop and increment it
+      if ((err as { code?: number }).code !== 11000) throw err
+    }
+  }
+  throw new Error("could not allocate an application reference")
+}
+
 const fail = (status: number, error: string, fieldErrors?: Record<string, string[] | undefined>) =>
   NextResponse.json({ ok: false, error, fieldErrors }, { status })
 
@@ -72,7 +99,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     const fieldErrors = parsed.error.flatten().fieldErrors
     // A filled honeypot means a bot: pretend it worked and store nothing
-    if (fieldErrors.company_website) return NextResponse.json({ ok: true, ref: "SM-000000" }, { status: 201 })
+    if (fieldErrors.company_website) return NextResponse.json({ ok: true, ref: `SM-${randomStart()}` }, { status: 201 })
     return fail(422, "Please check the form", fieldErrors)
   }
 
@@ -94,10 +121,11 @@ export async function POST(req: Request) {
   const { company_website: _hp, ...data } = parsed.data
   const role = roleBySlug(data.role)!
   const _id = new ObjectId()
-  const ref = `SM-${_id.toHexString().slice(-6).toUpperCase()}`
+  let ref = ""
 
   try {
     const db = await getDb()
+    ref = await nextRef(db)
     let resumeFileId: ObjectId | undefined
     if (resumeFile) {
       const r = await db.collection("career_resumes").insertOne({
@@ -134,5 +162,18 @@ export async function POST(req: Request) {
     return fail(500, "We couldn't submit your application right now. Please try again, or email career@shabbyminds.com.")
   }
 
-  return NextResponse.json({ ok: true, ref, role: role.title }, { status: 201 })
+  // Confirmation email. The application is already saved, so a mail failure must not fail the request.
+  let emailed = false
+  if (mailConfigured()) {
+    try {
+      const msg = applicationConfirmation({ name: data.name, ref, role, replyTo: careersFrom() })
+      await sendMail({ to: data.email, displayName: "ShabbyMinds Careers", ...msg })
+      emailed = true
+      await (await getDb()).collection("career_applications").updateOne({ _id }, { $set: { confirmationSentAt: new Date() } })
+    } catch (err) {
+      console.error("careers: confirmation email failed", ref, err instanceof Error ? err.message : err)
+    }
+  }
+
+  return NextResponse.json({ ok: true, ref, role: role.title, emailed }, { status: 201 })
 }
